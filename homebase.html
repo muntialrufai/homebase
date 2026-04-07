@@ -1,0 +1,2298 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Homebase</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#f9f8f5;--white:#fff;--border:#ece8e0;
+  --text:#1a1714;--text2:#6b6560;--text3:#b0aa9f;
+  --shadow:0 2px 12px rgba(0,0,0,0.06);
+  --blue:#1d4ed8;--blue-bg:#eff6ff;--blue-lt:#dbeafe;
+  --green:#0a7c4e;--green-bg:#f0fdf6;--green-lt:#bbf7d0;
+  --purple:#6d28d9;--purple-bg:#f5f3ff;--purple-lt:#ede9fe;
+  --amber:#b45309;--amber-bg:#fffbeb;--amber-lt:#fde68a;
+  --pink:#be185d;--pink-bg:#fdf2f8;--pink-lt:#fbcfe8;
+  --teal:#0e7490;--teal-bg:#f0f9ff;--teal-lt:#bae6fd;
+  --rose:#9f1239;--rose-bg:#fff1f2;--rose-lt:#fecdd3;
+}
+body{font-family:'Outfit',sans-serif;background:#0a0a0a;color:var(--text);display:flex;justify-content:center;align-items:center;min-height:100vh}
+.frame{width:100%;max-width:430px;height:100vh;max-height:932px;background:var(--bg);position:relative;overflow:hidden;display:flex;flex-direction:column;border-radius:52px;border:2px solid rgba(255,255,255,0.1);box-shadow:0 0 0 8px rgba(255,255,255,0.02),0 40px 120px rgba(0,0,0,0.8)}
+@media(max-width:500px){.frame{border-radius:0;border:none;max-height:100vh}}
+
+/* SCREENS */
+.screen{display:none;flex-direction:column;height:100%;width:100%;position:absolute;top:0;left:0;background:var(--bg)}
+.screen.active{display:flex}
+
+/* SCROLL */
+.scroll{flex:1;overflow-y:auto;padding:8px 16px 100px;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+
+/* TOPBAR */
+.topbar{display:flex;justify-content:space-between;align-items:center;padding:14px 16px 10px;background:var(--white);border-bottom:1.5px solid var(--border);flex-shrink:0;z-index:5}
+.topbar-title{font-size:20px;font-weight:800}
+.tact{width:38px;height:38px;border-radius:13px;border:1.5px solid var(--border);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:18px;cursor:pointer}
+
+/* BOTTOM NAV */
+.bnav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--white);border-top:1.5px solid var(--border);padding:8px 6px 20px;position:absolute;bottom:0;left:0;width:100%;z-index:100}
+.admin-active .bnav{grid-template-columns:repeat(5,1fr)}
+.nb{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;color:var(--text3);cursor:pointer;padding:6px 4px;border-radius:14px;background:none;border:none;font-family:'Outfit',sans-serif;width:100%}
+.nb .ni{font-size:22px;line-height:1}
+.nb.on{color:var(--blue);background:var(--blue-bg)}
+.nb.on.g{color:var(--green);background:var(--green-bg)}
+.nb.on.p{color:var(--purple);background:var(--purple-bg)}
+.nb.on.a{color:var(--amber);background:var(--amber-bg)}
+.nb.on.adm{color:#4f8ef7;background:rgba(79,142,247,0.12)}
+.admin-only{display:none!important}
+.admin-active .admin-only{display:flex!important}
+
+/* SIDEBAR (desktop) */
+.sidebar{display:none;flex-direction:column;width:240px;min-height:100vh;background:var(--white);border-right:1.5px solid var(--border);padding:20px 12px 16px;flex-shrink:0;position:absolute;left:0;top:0;height:100%;z-index:50;overflow-y:auto}
+.sidebar-logo{font-size:21px;font-weight:900;padding:8px 14px 22px;letter-spacing:-0.5px}
+.sidebar-logo span{color:var(--blue)}
+.snb{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:700;color:var(--text3);cursor:pointer;padding:11px 14px;border-radius:14px;background:none;border:none;font-family:'Outfit',sans-serif;width:100%;text-align:left;transition:all 0.15s}
+.snb:hover{background:var(--bg);color:var(--text)}
+.snb .ni{font-size:19px;line-height:1;width:24px;text-align:center}
+.snb.on{color:var(--blue);background:var(--blue-bg)}
+.snb.on.g{color:var(--green);background:var(--green-bg)}
+.snb.on.p{color:var(--purple);background:var(--purple-bg)}
+.snb.on.a{color:var(--amber);background:var(--amber-bg)}
+.snb.on.adm{color:#4f8ef7;background:rgba(79,142,247,0.12)}
+.sidebar-footer{margin-top:auto;padding:12px 10px 0;border-top:1.5px solid var(--border);display:flex;align-items:center;gap:10px;cursor:pointer;border-radius:14px}
+.sidebar-footer:hover{background:var(--bg)}
+
+/* TABLET */
+@media(min-width:501px) and (max-width:900px){
+  .frame{max-width:600px;border-radius:36px;}
+}
+
+/* DESKTOP */
+@media(min-width:901px){
+  body{background:var(--bg);}
+  .frame{max-width:100%;border-radius:0;border:none;box-shadow:none;max-height:100vh;}
+  body.sidebar-on .sidebar{display:flex;}
+  body.sidebar-on .screen{left:240px!important;width:calc(100% - 240px)!important;}
+  body.sidebar-on .bnav{left:240px!important;width:calc(100% - 240px)!important;}
+  .scroll{padding-bottom:24px;}
+  .topbar{padding-left:20px;padding-right:20px;}
+}
+
+/* CARDS & ROWS */
+.card{border-radius:20px;padding:15px;margin-bottom:10px;border:1.5px solid var(--border);background:var(--white);box-shadow:var(--shadow)}
+.c-blue{background:var(--blue-bg);border-color:var(--blue-lt)}
+.c-green{background:var(--green-bg);border-color:var(--green-lt)}
+.c-purple{background:var(--purple-bg);border-color:var(--purple-lt)}
+.c-amber{background:var(--amber-bg);border-color:var(--amber-lt)}
+.c-pink{background:var(--pink-bg);border-color:var(--pink-lt)}
+.c-teal{background:var(--teal-bg);border-color:var(--teal-lt)}
+.card-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.card-head-l{display:flex;align-items:center;gap:10px}
+.ci{width:38px;height:38px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:19px}
+.ci-blue{background:var(--blue-lt)}.ci-green{background:var(--green-lt)}.ci-purple{background:var(--purple-lt)}.ci-amber{background:var(--amber-lt)}.ci-pink{background:var(--pink-lt)}.ci-teal{background:var(--teal-lt)}
+.ct{font-size:16px;font-weight:800}
+.ct-blue{color:var(--blue)}.ct-green{color:var(--green)}.ct-purple{color:var(--purple)}.ct-amber{color:var(--amber)}.ct-pink{color:var(--pink)}.ct-teal{color:var(--teal)}
+.row{display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.85);border-radius:14px;padding:12px 13px;margin-bottom:7px;cursor:pointer;border:1px solid rgba(255,255,255,0.95)}
+.row:last-child{margin-bottom:0}
+.row-l{display:flex;align-items:center;gap:10px}
+.re{font-size:22px;width:28px;text-align:center}
+.rt{font-size:14px;font-weight:700;color:var(--text)}
+.rs{font-size:11px;color:var(--text2);margin-top:1px;font-weight:500}
+.rt.done{text-decoration:line-through;color:var(--text3)}
+.slabel{font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:var(--text3);margin:18px 0 9px}
+.badge{font-size:11px;font-weight:700;padding:4px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.b-blue{background:var(--blue-lt);color:var(--blue)}.b-green{background:var(--green-lt);color:var(--green)}
+.b-purple{background:var(--purple-lt);color:var(--purple)}.b-amber{background:var(--amber-lt);color:var(--amber)}
+.b-pink{background:var(--pink-lt);color:var(--pink)}.b-done{background:#dcfce7;color:#166534}
+.b-red{background:#fee2e2;color:#dc2626}.b-gray{background:var(--border);color:var(--text2)}
+.chk{width:24px;height:24px;border-radius:8px;border:2.5px solid var(--border);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;background:var(--white)}
+.chk.done{background:var(--blue);border-color:var(--blue);color:#fff}
+.chk.done::after{content:'✓';font-size:13px;font-weight:900}
+.chk.g.done{background:var(--green);border-color:var(--green)}
+.empty{text-align:center;padding:24px 0;font-size:13px;color:var(--text3);font-weight:600}
+.abtn{width:36px;height:36px;border-radius:12px;border:none;display:flex;align-items:center;justify-content:center;font-size:22px;cursor:pointer}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.stat{background:var(--white);border-radius:18px;padding:14px;border:1.5px solid var(--border)}
+.sn{font-size:28px;font-weight:900}
+.sl{font-size:11px;font-weight:700;color:var(--text2);margin-top:2px}
+.pbar{height:4px;background:var(--border);border-radius:99px;margin-top:10px;overflow:hidden}
+.pbf{height:100%;border-radius:99px;width:0%;transition:width 0.6s ease}
+
+/* LOGIN */
+.login-hero{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:40px 20px 20px;text-align:center}
+.lbtn{width:100%;padding:15px;border-radius:16px;border:none;font-size:15px;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif;transition:all 0.2s}
+.lbtn:active{transform:scale(0.98)}
+
+/* INPUTS */
+.minput{width:100%;background:var(--bg);border:1.5px solid var(--border);border-radius:14px;padding:13px 15px;color:var(--text);font-size:16px;font-family:'Outfit',sans-serif;outline:none;margin-bottom:10px;display:block}
+.minput:focus{border-color:var(--blue);background:var(--white)}
+select.minput{cursor:pointer}
+
+/* MODALS */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.45);display:none;align-items:flex-end;z-index:9999}
+.overlay.open{display:flex}
+.modal{background:var(--white);border-radius:28px 28px 0 0;padding:20px 20px 36px;width:100%;border-top:1.5px solid var(--border);animation:slideUp 0.3s ease;max-height:80vh;overflow-y:auto}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+.mhandle{width:44px;height:4px;background:var(--border);border-radius:99px;margin:0 auto 18px}
+.mtitle{font-size:20px;font-weight:800;color:var(--text);margin-bottom:14px}
+.mbtn{width:100%;padding:14px;border-radius:14px;border:none;font-size:15px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;margin-bottom:8px}
+.mbtn-p{background:var(--blue);color:#fff}
+.mbtn-g{background:var(--bg);color:var(--text2)}
+
+/* TOGGLE */
+.toggle{width:44px;height:24px;background:var(--border);border-radius:99px;position:relative;cursor:pointer;transition:background 0.3s;flex-shrink:0}
+.toggle::after{content:'';width:20px;height:20px;background:#fff;border-radius:50%;position:absolute;top:2px;left:2px;transition:transform 0.3s;box-shadow:0 1px 4px rgba(0,0,0,0.2)}
+.toggle.on{background:var(--blue)}
+.toggle.on::after{transform:translateX(20px)}
+.mitem{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:var(--white);border-radius:16px;margin-bottom:8px;border:1.5px solid var(--border);cursor:pointer}
+.mitem-l{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:600}
+.mi{font-size:20px}
+.marrow{font-size:18px;color:var(--text3)}
+
+/* KIDS */
+.kid-hero{border-radius:20px;padding:16px;margin-bottom:10px}
+.kid-pink{background:linear-gradient(135deg,var(--pink-bg),#fff0f5);border:1.5px solid var(--pink-lt)}
+.kid-purple{background:linear-gradient(135deg,var(--purple-bg),#f3f0ff);border:1.5px solid var(--purple-lt)}
+
+/* PLAN */
+.plan{display:flex;align-items:center;justify-content:space-between;padding:14px;border-radius:16px;border:1.5px solid var(--border);background:var(--white);margin-bottom:8px;cursor:pointer}
+.plan.sel{border-color:var(--blue);background:var(--blue-bg)}
+.plan-l{display:flex;align-items:center;gap:10px}
+.plan-em{font-size:24px}
+.plan-name{font-size:14px;font-weight:800}
+.plan-desc{font-size:11px;color:var(--text2);margin-top:2px;font-weight:500}
+
+/* LANG */
+.lang-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px}
+.lang-btn{background:var(--white);border:1.5px solid var(--border);border-radius:12px;padding:8px 4px;text-align:center;cursor:pointer;font-size:11px;font-weight:700}
+.lang-btn.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+
+/* TOAST */
+.toast{position:fixed;bottom:120px;left:50%;transform:translateX(-50%);background:var(--text);color:#fff;border-radius:99px;padding:10px 22px;font-size:13px;font-weight:700;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity 0.3s;z-index:9999}
+.toast.show{opacity:1}
+
+/* DARK MODE */
+body.dark{--bg:#0d0f14;--white:#141720;--border:#2a2f3d;--text:#f0f2f8;--text2:#8892aa;--text3:#4a5268;--shadow:0 2px 12px rgba(0,0,0,0.4);--blue-bg:#1a2540;--blue-lt:#1e3a6e;--green-bg:#0a1f14;--green-lt:#0d3320;--purple-bg:#1a1230;--purple-lt:#2d1f5e;--amber-bg:#1f1400;--amber-lt:#3d2800;--pink-bg:#1f0a14;--pink-lt:#3d1028;--teal-bg:#041418;--teal-lt:#072030}
+body.dark .frame{background:var(--bg);border-color:rgba(255,255,255,0.05)}
+body.dark .topbar{background:var(--white)}
+body.dark .bnav{background:var(--white)}
+body.dark .card{background:var(--white)}
+body.dark .row{background:rgba(255,255,255,0.04)}
+body.dark .modal{background:#1c2030}
+body.dark .minput{background:#0d0f14;color:var(--text);border-color:var(--border)}
+body.dark .minput:focus{background:#141720;border-color:var(--blue)}
+body.dark .mitem{background:var(--white)}
+body.dark .stat{background:var(--white)}
+body.dark .plan{background:var(--white)}
+body.dark select.minput option{background:#141720}
+body.dark .sidebar{background:var(--white);border-color:var(--border)}
+body.dark .snb:hover{background:rgba(255,255,255,0.05)}
+body.dark .sidebar-footer:hover{background:rgba(255,255,255,0.05)}
+
+/* ADMIN */
+.adm-card{background:#141720;border:1px solid #2a2f3d;border-radius:16px;padding:14px;margin-bottom:8px}
+.adm-label{font-size:11px;font-weight:800;letter-spacing:1.3px;text-transform:uppercase;color:#4a5268;margin:14px 0 9px}
+
+/* ONBOARD */
+.ob-wrap{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;text-align:center}
+
+/* SIGNUP */
+.su-step{flex:1;padding:24px 22px;display:flex;flex-direction:column;overflow-y:auto}
+.hh-toggle{display:grid;grid-template-columns:1fr 1fr;background:var(--border);border-radius:14px;padding:3px;margin-bottom:12px}
+.hh-tab{padding:10px;border-radius:11px;border:none;font-weight:800;font-size:13px;cursor:pointer;font-family:'Outfit',sans-serif;background:transparent;color:var(--text2)}
+.marrow{font-size:18px;color:var(--text3);font-weight:700}
+.hh-tab.on{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+.tab{flex:1;padding:9px 4px;border-radius:11px;font-size:12px;font-weight:700;color:var(--text2);cursor:pointer;text-align:center;transition:all 0.2s;border:none;background:none;font-family:'Outfit',sans-serif}
+.tab.on{background:var(--white);color:var(--text);box-shadow:var(--shadow)}
+.locked{opacity:0.45;pointer-events:none;position:relative;user-select:none}
+.lock-overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:22px;z-index:2;cursor:pointer;pointer-events:all}
+.su-plan-card.selected{border-color:var(--blue)!important;background:var(--blue-bg)!important;box-shadow:0 0 0 3px rgba(29,78,216,0.15)}
+.kid-pink{background:linear-gradient(135deg,var(--pink-bg),#fff0f5);border:1.5px solid var(--pink-lt)}
+.kid-purple{background:linear-gradient(135deg,var(--purple-bg),#f3f0ff);border:1.5px solid var(--purple-lt)}
+
+/* PRICE CATALOG */
+.pcat-btn{flex-shrink:0;padding:7px 14px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif;color:var(--text2);white-space:nowrap;transition:all 0.15s}
+.pcat-btn.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+.pcard{background:var(--white);border-radius:18px;padding:13px 14px;margin-bottom:8px;border:1.5px solid var(--border);display:flex;align-items:flex-start;gap:12px;cursor:pointer;transition:opacity 0.15s}
+.pcard:active{opacity:0.8}
+.pcard-em{width:44px;height:44px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.pcard-info{flex:1;min-width:0}
+.pcard-name{font-size:14px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pcard-brand{font-size:11px;color:var(--text2);font-weight:500;margin-top:1px}
+.pcard-best{font-size:13px;font-weight:800;color:var(--green);margin-top:4px}
+.pcard-stores{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.pcard-sb{font-size:10px;font-weight:700;padding:3px 8px;border-radius:8px}
+.store-chip{display:inline-flex;align-items:center;gap:5px;padding:7px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--white);font-size:12px;font-weight:700;cursor:pointer;margin:3px;transition:all 0.15s;font-family:'Outfit',sans-serif}
+.store-chip.on{background:var(--blue-bg);border-color:var(--blue);color:var(--blue)}
+body.dark .pcard,.dark .pcat-btn{background:var(--white)}
+body.dark .store-chip{background:var(--white);color:var(--text)}
+body.dark .store-chip.on{background:var(--blue-bg)}
+
+/* BACK BUTTON */
+.back{font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;padding:2px 0 6px;display:flex;align-items:center;gap:4px;letter-spacing:-0.2px}
+.back::before{content:'←';font-size:15px}
+.back:active{opacity:0.6}
+</style>
+</head>
+<body>
+<div class="frame" id="app-frame">
+
+<!-- ════ SIDEBAR (desktop) ════ -->
+<div class="sidebar" id="app-sidebar" style="display:none">
+  <div class="sidebar-logo">🏡 Home<span>base</span></div>
+  <button class="snb on" id="snb-home" onclick="go('s-home')"><span class="ni">🏠</span> Hjem</button>
+  <button class="snb g" id="snb-shop" onclick="go('s-shop')"><span class="ni">🛒</span> Indkøb</button>
+  <button class="snb p" id="snb-prices" onclick="go('s-prices')"><span class="ni">🏷️</span> Priser</button>
+  <button class="snb a" id="snb-me" onclick="go('s-me')"><span class="ni">👤</span> Mig</button>
+  <button class="snb adm admin-only" id="snb-admin" onclick="go('s-admin')"><span class="ni">⚙️</span> Admin</button>
+  <div class="sidebar-footer" onclick="go('s-me')">
+    <div style="width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;color:#fff;flex-shrink:0" id="sidebar-av">MK</div>
+    <div style="font-size:13px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" id="sidebar-name">Mads &amp; Sara</div>
+  </div>
+</div>
+
+<!-- ════ LOGIN ════ -->
+<div class="screen active" id="s-login" style="background:#fff">
+  <div class="login-hero">
+    <div style="font-size:72px;margin-bottom:16px">🏡</div>
+    <div style="font-size:40px;font-weight:900;letter-spacing:-1px;margin-bottom:8px">Home<span style="color:var(--blue)">base</span></div>
+    <div style="font-size:15px;color:var(--text2);line-height:1.6;max-width:260px;font-weight:500">Nemmere hverdag for hele familien</div>
+  </div>
+  <div style="padding:16px 22px 36px;display:flex;flex-direction:column;gap:8px">
+    <button class="lbtn" onclick="socialLogin('apple')" style="background:#000;color:#fff">🍎 Fortsæt med Apple</button>
+    <button class="lbtn" onclick="socialLogin('google')" style="border:1.5px solid var(--border);background:#fff">🇬 Fortsæt med Google</button>
+    <div style="text-align:center;font-size:12px;color:var(--text3);font-weight:600;margin:4px 0">— eller —</div>
+    <input id="login-email" class="minput" type="email" placeholder="Email adresse" style="margin-bottom:0">
+    <input id="login-pass" class="minput" type="password" placeholder="Adgangskode" onkeydown="if(event.key==='Enter')doLogin()" style="margin-bottom:0">
+    <div id="login-err" style="color:#dc2626;font-size:13px;font-weight:700;text-align:center;display:none;padding:8px;background:#fee2e2;border-radius:10px">Forkert email eller adgangskode</div>
+    <button class="lbtn" onclick="doLogin()" style="background:var(--blue);color:#fff">Log ind →</button>
+    <div style="text-align:center"><span onclick="openModal('m-forgot')" style="font-size:13px;color:var(--blue);font-weight:700;cursor:pointer">Glemt adgangskode?</span></div>
+    <button class="lbtn" onclick="startSignup()" style="border:1.5px solid var(--green-lt);background:var(--green-bg);color:var(--green)">✨ Kom i gang – gratis 🚀</button>
+  </div>
+</div>
+
+<!-- ════ SIGNUP ════ -->
+<div class="screen" id="s-signup" style="background:#fff">
+  <div style="padding:16px 22px 0;display:flex;align-items:center;gap:12px;flex-shrink:0">
+    <button onclick="signupBack()" style="background:none;border:none;font-size:22px;cursor:pointer;color:var(--text2)">←</button>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:700;color:var(--text2)" id="su-step-label">Trin 1 af 3</div>
+      <div style="height:4px;background:var(--border);border-radius:99px;margin-top:6px;overflow:hidden">
+        <div id="su-progress" style="height:100%;background:var(--blue);border-radius:99px;width:50%;transition:width 0.4s ease"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Trin 1 -->
+  <div class="su-step" id="su-t1">
+    <div style="font-size:26px;font-weight:900;margin-bottom:4px">Opret din konto 👤</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:20px">Gratis for altid – klar på 2 min</div>
+    <input class="minput" id="su-name" type="text" placeholder="Dit fulde navn">
+    <input class="minput" id="su-email" type="email" placeholder="Email adresse">
+    <input class="minput" id="su-pass" type="password" placeholder="Adgangskode (min. 6 tegn)">
+    <input class="minput" id="su-pass2" type="password" placeholder="Bekræft adgangskode">
+    <div id="su-err1" style="display:none;color:#dc2626;font-size:13px;font-weight:700;background:#fee2e2;padding:12px;border-radius:12px;margin-bottom:10px"></div>
+    <button class="lbtn" onclick="signupStep1()" style="background:var(--blue);color:#fff;margin-top:auto">Fortsæt →</button>
+  </div>
+
+  <!-- Trin 2 -->
+  <div class="su-step" id="su-t2" style="display:none">
+    <div style="font-size:26px;font-weight:900;margin-bottom:4px">Din husstand 🏠</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:20px">Opret eller deltag i en familie</div>
+    <div class="hh-toggle">
+      <button class="hh-tab on" id="hh-btn-create" onclick="switchHH('create')">🏠 Opret ny</button>
+      <button class="hh-tab" id="hh-btn-join" onclick="switchHH('join')">🔗 Deltag</button>
+    </div>
+    <div id="hh-create-fields">
+      <input class="minput" id="su-hhname" type="text" placeholder="Husstandsnavn (fx Familie Hansen)">
+      <select class="minput" id="su-members">
+        <option value="1">1 person</option>
+        <option value="2" selected>2 personer</option>
+        <option value="3">3 personer</option>
+        <option value="4">4 personer</option>
+        <option value="5">5+ personer</option>
+      </select>
+    </div>
+    <div id="hh-join-fields" style="display:none">
+      <div style="font-size:13px;color:var(--text2);font-weight:600;margin-bottom:8px">Få koden fra et familiemedlem</div>
+      <input class="minput" id="su-joinid" type="text" placeholder="Husstandskode (fx HB-482931)" style="letter-spacing:2px;font-weight:700">
+    </div>
+    <div id="su-err2" style="display:none;color:#dc2626;font-size:13px;font-weight:700;background:#fee2e2;padding:12px;border-radius:12px;margin-bottom:10px"></div>
+    <button class="lbtn" onclick="goStep3()" style="background:var(--green);color:#fff;margin-top:auto">Fortsæt →</button>
+  </div>
+
+  <!-- Trin 3 -->
+  <div class="su-step" id="su-t3" style="display:none">
+    <div style="font-size:26px;font-weight:900;margin-bottom:4px">Vælg din pakke 🎯</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:16px">Du kan altid skifte senere</div>
+
+    <!-- Gratis -->
+    <div class="su-plan-card" id="plan-card-free" onclick="selectPlan('free')" style="border:2px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;background:var(--white);transition:all 0.2s">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">🆓</span>
+          <div>
+            <div style="font-size:15px;font-weight:800">Gratis</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Det basale – kom i gang nu</div>
+          </div>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--text2)">0 kr<span style="font-size:11px;font-weight:500">/md</span></div>
+      </div>
+    </div>
+
+    <!-- Basis -->
+    <div class="su-plan-card" id="plan-card-basis" onclick="selectPlan('basis')" style="border:2px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;background:var(--white);transition:all 0.2s">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">🟢</span>
+          <div>
+            <div style="font-size:15px;font-weight:800">Basis</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Spar penge med priser</div>
+            <div style="font-size:10px;color:var(--green);font-weight:700;margin-top:3px">✓ 14 dage gratis</div>
+          </div>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--blue)">10 kr<span style="font-size:11px;font-weight:500;color:var(--text3)">/md</span></div>
+      </div>
+    </div>
+
+    <!-- Premium -->
+    <div class="su-plan-card" id="plan-card-premium" onclick="selectPlan('premium')" style="border:2px solid var(--border);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;background:var(--white);transition:all 0.2s">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">⚡</span>
+          <div>
+            <div style="font-size:15px;font-weight:800">Premium</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Fuld fart og ingen stress</div>
+            <div style="font-size:10px;color:var(--green);font-weight:700;margin-top:3px">✓ 14 dage gratis</div>
+          </div>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--blue)">16 kr<span style="font-size:11px;font-weight:500;color:var(--text3)">/md</span></div>
+      </div>
+    </div>
+
+    <!-- Familie -->
+    <div class="su-plan-card" id="plan-card-familie" onclick="selectPlan('familie')" style="border:2px solid var(--purple-lt);border-radius:18px;padding:14px 16px;margin-bottom:10px;cursor:pointer;background:var(--purple-bg);transition:all 0.2s">
+      <div style="display:flex;align-items:center;justify-content:space-between">
+        <div style="display:flex;align-items:center;gap:10px">
+          <span style="font-size:26px">👨‍👩‍👧‍👦</span>
+          <div>
+            <div style="font-size:15px;font-weight:800;color:var(--purple)">Familie</div>
+            <div style="font-size:11px;color:var(--text2);margin-top:2px">Hele holdet samlet</div>
+            <div style="font-size:10px;color:var(--green);font-weight:700;margin-top:3px">✓ 14 dage gratis · Del med familien</div>
+          </div>
+        </div>
+        <div style="font-size:18px;font-weight:900;color:var(--purple)">25 kr<span style="font-size:11px;font-weight:500;color:var(--text3)">/md</span></div>
+      </div>
+    </div>
+
+    <div id="su-err3" style="display:none;color:#dc2626;font-size:13px;font-weight:700;background:#fee2e2;padding:12px;border-radius:12px;margin-bottom:10px"></div>
+    <button class="lbtn" onclick="signupStep3()" style="background:var(--blue);color:#fff;margin-top:auto">🚀 Opret min konto!</button>
+  </div>
+</div>
+
+<!-- ════ WELCOME ════ -->
+<div class="screen" id="s-welcome" style="background:linear-gradient(160deg,#eff6ff,#f0fdf6)">
+  <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px;text-align:center">
+    <div style="font-size:80px;margin-bottom:20px" id="wl-emoji">🎉</div>
+    <div style="font-size:28px;font-weight:900;margin-bottom:10px" id="wl-title">Velkommen!</div>
+    <div style="font-size:15px;color:var(--text2);line-height:1.6;max-width:280px;font-weight:500" id="wl-sub">Din husstand er klar!</div>
+    <div onclick="copyHHID()" style="background:var(--white);border:1.5px solid var(--border);border-radius:18px;padding:16px 24px;margin-top:24px;cursor:pointer;text-align:center">
+      <div style="font-size:11px;font-weight:700;color:var(--text2);margin-bottom:6px">HUSSTANDSKODE · tryk for at kopiere</div>
+      <div id="wl-hhid" style="font-size:24px;font-weight:900;color:var(--blue);letter-spacing:4px">HB-000000</div>
+      <div style="font-size:11px;color:var(--text3);margin-top:4px;font-weight:600">Del med familien 👨‍👩‍👧‍👦</div>
+    </div>
+  </div>
+  <div style="padding:0 22px 36px">
+    <button class="lbtn" onclick="goApp()" style="background:var(--blue);color:#fff;font-size:16px">Kom i gang 🏠</button>
+  </div>
+  <canvas id="su-confetti" style="position:fixed;inset:0;pointer-events:none;z-index:9998;display:none"></canvas>
+</div>
+
+<!-- ════ ONBOARDING ════ -->
+<div class="screen" id="s-onboard" style="background:#fff">
+  <div class="ob-wrap">
+    <div style="font-size:80px;margin-bottom:22px" id="ob-em">🏠</div>
+    <div style="font-size:27px;font-weight:900;margin-bottom:12px;line-height:1.1" id="ob-t">Velkommen til Homebase!</div>
+    <div style="font-size:15px;color:var(--text2);line-height:1.6;max-width:280px;font-weight:500" id="ob-s">Organiser din husstand, del opgaver og find de bedste priser.</div>
+    <div style="display:flex;gap:8px;margin-top:26px">
+      <div id="od0" style="height:8px;border-radius:99px;background:var(--blue);width:24px;transition:all 0.3s"></div>
+      <div id="od1" style="height:8px;border-radius:99px;background:var(--border);width:8px;transition:all 0.3s"></div>
+      <div id="od2" style="height:8px;border-radius:99px;background:var(--border);width:8px;transition:all 0.3s"></div>
+    </div>
+  </div>
+  <div style="padding:0 22px 36px">
+    <button id="ob-btn" onclick="nextOb()" class="lbtn" style="background:var(--blue);color:#fff">Næste →</button>
+  </div>
+</div>
+
+<!-- ════ HOME ════ -->
+<div class="screen" id="s-home">
+  <div class="topbar">
+    <div>
+      <div style="font-size:12px;color:var(--text2);font-weight:600" id="home-greeting">Godmorgen 👋</div>
+      <div class="topbar-title" id="home-title">Homebase</div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <div class="tact" onclick="go('s-kids')">👧</div>
+      <div class="tact" onclick="go('s-notes')">📝</div>
+      <div class="tact" onclick="go('s-me')">👤</div>
+    </div>
+  </div>
+  <div class="scroll">
+    <div class="stats">
+      <div class="stat"><div class="sn" id="task-count" style="color:var(--blue)">0</div><div class="sl">Opgaver tilbage</div><div class="pbar"><div class="pbf" id="task-bar" style="background:var(--blue)"></div></div></div>
+      <div class="stat"><div class="sn" id="shop-count" style="color:var(--green)">0</div><div class="sl">Indkøbsvarer</div><div class="pbar"><div class="pbf" id="shop-bar" style="background:var(--green)"></div></div></div>
+    </div>
+
+    <div class="slabel">Hurtige genveje</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:14px">
+      <div onclick="go('s-calendar')" style="background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer"><div style="font-size:24px">📅</div><div style="font-size:10px;font-weight:700;color:var(--text2)">Kalender</div></div>
+      <div onclick="go('s-meals')" style="background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer"><div style="font-size:24px">🍽️</div><div style="font-size:10px;font-weight:700;color:var(--text2)">Madplan</div></div>
+      <div onclick="go('s-cleaning')" style="background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer"><div style="font-size:24px">🧹</div><div style="font-size:10px;font-weight:700;color:var(--text2)">Rengøring</div></div>
+      <div onclick="go('s-bdays')" style="background:var(--white);border:1.5px solid var(--border);border-radius:16px;padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer"><div style="font-size:24px">🎂</div><div style="font-size:10px;font-weight:700;color:var(--text2)">Fødselsdage</div></div>
+    </div>
+
+    <div class="slabel">Opgaver i dag</div>
+    <div class="card c-blue">
+      <div class="card-head"><div class="card-head-l"><div class="ci ci-blue">✅</div><div class="ct ct-blue">Opgaver</div></div><button class="abtn" style="background:var(--blue-lt);color:var(--blue)" onclick="openModal('m-task')">+</button></div>
+      <div id="task-list"><div class="empty">Ingen opgaver – tryk + for at tilføje</div></div>
+    </div>
+
+    <div class="slabel">Indkøbsliste</div>
+    <div class="card c-green">
+      <div class="card-head"><div class="card-head-l"><div class="ci ci-green">🛒</div><div class="ct ct-green">Indkøb</div></div><button class="abtn" style="background:var(--green-lt);color:var(--green)" onclick="openModal('m-shop')">+</button></div>
+      <input class="minput" id="shop-search" placeholder="🔍 Søg..." oninput="renderShop(this.value)" style="margin-bottom:8px;font-size:14px">
+      <div id="shop-list-home"><div class="empty">Listen er tom</div></div>
+    </div>
+
+    <div class="slabel">Børnepoint</div>
+    <div class="card c-pink" id="kids-preview-card" onclick="go('s-kids')">
+      <div id="kids-preview"><div class="empty">Tryk for at se børnepoint</div></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ SHOP ════ -->
+<div class="screen" id="s-shop">
+  <div class="topbar">
+    <div class="topbar-title">🛒 Indkøbsliste</div>
+    <button class="abtn" style="background:var(--green-lt);color:var(--green)" onclick="openModal('m-shop')">+</button>
+  </div>
+  <div class="scroll">
+    <input class="minput" id="shop-search2" placeholder="🔍 Søg i indkøbsliste..." oninput="renderShop(this.value)">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;color:var(--text2)">Total estimat</div>
+      <div style="font-size:18px;font-weight:900;color:var(--green)" id="shop-total">0 kr</div>
+    </div>
+    <div id="shop-list"><div class="empty">Listen er tom – tryk + for at tilføje</div></div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb on g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ PRICES ════ -->
+<div class="screen" id="s-prices">
+  <div class="topbar">
+    <div class="topbar-title">💰 Priser</div>
+    <div style="display:flex;gap:6px">
+      <div class="tact" onclick="togglePriceStoreFilter()" id="price-store-btn" title="Mine butikker / Alle">📍</div>
+      <div class="tact" onclick="go('s-wishlist')">🛍️</div>
+    </div>
+  </div>
+  <div style="padding:8px 14px 0;flex-shrink:0">
+    <input class="minput" id="price-search" placeholder="🔍 Søg produkt..." oninput="searchProducts(this.value)" style="margin-bottom:8px">
+    <div style="display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none" id="price-cats">
+      <button class="pcat-btn on" onclick="filterPriceCat('all',this)">Alle</button>
+      <button class="pcat-btn" onclick="filterPriceCat('food',this)">🥦 Mad</button>
+      <button class="pcat-btn" onclick="filterPriceCat('tech',this)">📱 Elektronik</button>
+      <button class="pcat-btn" onclick="filterPriceCat('hw',this)">🫧 Hvidevarer</button>
+      <button class="pcat-btn" onclick="filterPriceCat('build',this)">🔨 Byggemarked</button>
+      <button class="pcat-btn" onclick="filterPriceCat('fashion',this)">👕 Tøj</button>
+    </div>
+    <div id="price-store-label" style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:0.5px;padding-bottom:4px;display:none"></div>
+  </div>
+  <div class="scroll" style="padding-top:4px">
+    <div id="prices-list"><div class="empty">Indlæser...</div></div>
+    <div style="text-align:center;padding:12px 0 4px;font-size:10px;font-weight:600;color:var(--text3)">Vejledende priser · tjek altid aktuel pris</div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb on p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ KIDS ════ -->
+<div class="screen" id="s-kids">
+  <div class="topbar">
+    <div class="topbar-title">⭐ Børnepoint</div>
+    <div class="tact" onclick="openModal('m-pin')">🔒</div>
+  </div>
+  <div class="scroll">
+    <div id="kids-pending-section" style="display:none">
+      <div class="slabel">Venter på godkendelse</div>
+      <div class="card c-amber" id="kids-pending-list"></div>
+    </div>
+    <div class="slabel">Lucas</div>
+    <div class="card kid-pink" id="lucas-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:18px;font-weight:900" id="lucas-name-display">👦 Lucas</div>
+        <div style="font-size:22px;font-weight:900;color:var(--pink)" id="lucas-pts">0⭐</div>
+      </div>
+      <div style="height:6px;background:rgba(0,0,0,0.08);border-radius:99px;margin-bottom:10px;overflow:hidden">
+        <div id="lucas-bar" style="height:100%;background:var(--pink);border-radius:99px;width:0%;transition:width 0.6s"></div>
+      </div>
+      <div id="lucas-tasks"></div>
+    </div>
+    <div class="slabel">Emma</div>
+    <div class="card kid-purple">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+        <div style="font-size:18px;font-weight:900" id="emma-name-display">👧 Emma</div>
+        <div style="font-size:22px;font-weight:900;color:var(--purple)" id="emma-pts">0⭐</div>
+      </div>
+      <div style="height:6px;background:rgba(0,0,0,0.08);border-radius:99px;margin-bottom:10px;overflow:hidden">
+        <div id="emma-bar" style="height:100%;background:var(--purple);border-radius:99px;width:0%;transition:width 0.6s"></div>
+      </div>
+      <div id="emma-tasks"></div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ ME ════ -->
+<div class="screen" id="s-me">
+  <div class="topbar"><div class="topbar-title">👤 Min profil</div></div>
+  <div class="scroll">
+    <div style="display:flex;flex-direction:column;align-items:center;padding:10px 0 20px;gap:8px">
+      <div onclick="openModal('m-edit-profile')" style="width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--blue),var(--purple));display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:900;color:#fff;cursor:pointer" id="profile-av">MK</div>
+      <div style="font-size:20px;font-weight:800" id="profile-name">Mads &amp; Sara</div>
+      <div style="font-size:12px;color:var(--text2);font-weight:600" id="profile-email"></div>
+      <div id="admin-badge" style="display:none;background:rgba(79,142,247,0.12);border:1px solid rgba(79,142,247,0.3);color:var(--blue);padding:4px 12px;border-radius:20px;font-size:11px;font-weight:700">⚙️ Admin</div>
+      <div id="profile-hhid-wrap" onclick="copyHHID()" style="display:none;background:var(--blue-bg);border:1px solid var(--blue-lt);border-radius:12px;padding:6px 16px;cursor:pointer;text-align:center">
+        <div style="font-size:10px;font-weight:700;color:var(--text2)">HUSSTANDSKODE · tryk for at kopiere</div>
+        <div id="profile-hhid" style="font-size:18px;font-weight:900;color:var(--blue);letter-spacing:2px">–</div>
+      </div>
+    </div>
+
+    <div class="slabel">Indstillinger</div>
+    <div class="mitem" onclick="openModal('m-language')"><div class="mitem-l"><span class="mi">🌍</span>Sprog</div><div id="lang-display" style="font-size:13px;font-weight:700;color:var(--text2)">🇩🇰 Dansk ›</div></div>
+    <div class="mitem" onclick="toggleSetting('dark')"><div class="mitem-l"><span class="mi">🌙</span>Mørkt tema</div><div class="toggle" id="toggle-dark"></div></div>
+    <div class="mitem" onclick="toggleSetting('gps')"><div class="mitem-l"><span class="mi">📍</span>GPS</div><div class="toggle on" id="toggle-gps"></div></div>
+    <div class="mitem" onclick="toggleSetting('notif')"><div class="mitem-l"><span class="mi">🔔</span>Notifikationer</div><div class="toggle on" id="toggle-notif"></div></div>
+    <div class="mitem" onclick="openModal('m-edit-profile')"><div class="mitem-l"><span class="mi">✏️</span>Rediger profil</div><span class="marrow">›</span></div>
+    <div class="mitem" onclick="openMyStores()"><div class="mitem-l"><span class="mi">📍</span>Mine butikker</div><div id="my-stores-display" style="font-size:12px;font-weight:700;color:var(--text2)">Netto, Rema...</div></div>
+    <div class="slabel">Børnenavne</div>
+    <div class="card" style="padding:14px">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px">
+        <span style="font-size:18px">👦</span>
+        <input class="minput" id="kid1-name-inp" placeholder="Barn 1 navn" style="margin-bottom:0;flex:1">
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:12px">
+        <span style="font-size:18px">👧</span>
+        <input class="minput" id="kid2-name-inp" placeholder="Barn 2 navn" style="margin-bottom:0;flex:1">
+      </div>
+      <button onclick="saveKidNames()" style="width:100%;padding:12px;border-radius:12px;border:none;background:var(--blue);color:#fff;font-size:14px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">Gem navne</button>
+    </div>
+    <div class="mitem" id="invite-btn" onclick="handleInvite()"><div class="mitem-l"><span class="mi">👥</span>Inviter familie</div><span class="marrow" id="invite-arrow">›</span></div>
+    <div class="mitem" onclick="openModal('m-change-pass')"><div class="mitem-l"><span class="mi">🔑</span>Skift adgangskode</div><span class="marrow">›</span></div>
+
+    <div class="slabel">Abonnement</div>
+    <div class="plan sel" id="plan-current"><div class="plan-l"><span class="plan-em">👨‍👩‍👧‍👦</span><div><div class="plan-name">Familie – 25 kr/md</div><div class="plan-desc">Alt inkl. børnepoint · Ubegrænset</div></div></div><span class="badge b-done">Aktiv</span></div>
+    <div class="plan" onclick="changePlan('premium')"><div class="plan-l"><span class="plan-em">⚡</span><div><div class="plan-name">Premium – 16 kr/md</div><div class="plan-desc">Madplan, scanning, budget</div></div></div><span class="badge b-gray">Skift</span></div>
+    <div class="plan" onclick="changePlan('basis')"><div class="plan-l"><span class="plan-em">🟢</span><div><div class="plan-name">Basis – 10 kr/md</div><div class="plan-desc">Ingen reklamer, prissammenligning</div></div></div><span class="badge b-gray">Skift</span></div>
+
+    <div class="slabel">Data</div>
+    <div class="mitem" onclick="exportData()"><div class="mitem-l"><span class="mi">📤</span>Eksporter data</div><span class="marrow">›</span></div>
+    <div class="mitem" onclick="importData()"><div class="mitem-l"><span class="mi">📥</span>Importer data</div><span class="marrow">›</span></div>
+    <div class="mitem" onclick="clearData()"><div class="mitem-l"><span class="mi">🗑️</span><span style="color:#dc2626">Nulstil alle data</span></div><span class="marrow">›</span></div>
+    <div class="mitem" onclick="doLogout()" style="background:var(--rose-bg);border-color:var(--rose-lt)"><div class="mitem-l"><span class="mi">🚪</span><span style="color:var(--rose)">Log ud</span></div><span style="color:var(--rose)">›</span></div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb on a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ WISHLIST ════ -->
+<div class="screen" id="s-wishlist">
+  <div class="topbar"><div><div class="back" onclick="go('s-prices')">← Priser</div><div class="topbar-title" style="color:var(--purple)">🛍️ Ønskeliste</div></div></div>
+  <div style="padding:0 16px;flex-shrink:0">
+    <div style="display:flex;background:var(--border);border-radius:14px;padding:3px;margin-bottom:14px">
+      <button class="tab on" id="wl-tab-food" onclick="wlTab('food',this)">🥦 Mad</button>
+      <button class="tab" id="wl-tab-tech" onclick="wlTab('tech',this)">📱 Elektronik</button>
+      <button class="tab" id="wl-tab-hw" onclick="wlTab('hw',this)">🫧 Hvidevarer</button>
+    </div>
+  </div>
+  <div class="scroll" style="padding-top:0">
+    <div id="wl-sec-food">
+      <div class="card c-green">
+        <div class="card-head"><div class="card-head-l"><div class="ci ci-green">🥦</div><div class="ct ct-green">Mad & dagligvarer</div></div><button class="abtn" style="background:var(--green-lt);color:var(--green)" onclick="openModal('m-wl-food')">+</button></div>
+        <div id="wl-food-list"><div class="empty">Ingen varer endnu</div></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1.5px solid rgba(255,255,255,0.6);margin-top:6px">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">Mad total</span>
+          <span style="font-size:18px;font-weight:900;color:var(--green)" id="wl-food-sec-total">0 kr</span>
+        </div>
+      </div>
+    </div>
+    <div id="wl-sec-tech" style="display:none">
+      <div class="card" style="background:#f9fafb;border-color:#e5e7eb">
+        <div class="card-head"><div class="card-head-l"><div class="ci" style="background:#e5e7eb">📱</div><div class="ct" style="color:#374151">Elektronik</div></div><button class="abtn" style="background:#e5e7eb;color:#374151" onclick="openModal('m-wl-tech')">+</button></div>
+        <div id="wl-tech-list"><div class="empty">Ingen varer endnu</div></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1.5px solid rgba(255,255,255,0.6);margin-top:6px">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">Elektronik total</span>
+          <span style="font-size:18px;font-weight:900;color:#374151" id="wl-tech-sec-total">0 kr</span>
+        </div>
+      </div>
+    </div>
+    <div id="wl-sec-hw" style="display:none">
+      <div class="card c-teal">
+        <div class="card-head"><div class="card-head-l"><div class="ci ci-teal">🫧</div><div class="ct ct-teal">Hvidevarer</div></div><button class="abtn" style="background:var(--teal-lt);color:var(--teal)" onclick="openModal('m-wl-hw')">+</button></div>
+        <div id="wl-hw-list"><div class="empty">Ingen varer endnu</div></div>
+        <div style="display:flex;justify-content:space-between;padding-top:10px;border-top:1.5px solid rgba(255,255,255,0.6);margin-top:6px">
+          <span style="font-size:13px;font-weight:700;color:var(--text2)">Hvidevarer total</span>
+          <span style="font-size:18px;font-weight:900;color:var(--teal)" id="wl-hw-sec-total">0 kr</span>
+        </div>
+      </div>
+    </div>
+    <div style="background:var(--blue-bg);border:1.5px solid var(--blue-lt);border-radius:18px;padding:15px 16px;margin-top:4px;display:flex;align-items:center;justify-content:space-between">
+      <div><div style="font-size:13px;font-weight:700;color:var(--blue)">💰 Samlet total</div></div>
+      <div style="font-size:22px;font-weight:900;color:var(--blue)" id="wl-grand-total">0 kr</div>
+    </div>
+  </div>
+  <div class="bnav">
+    <button class="nb" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb on p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ KALENDER ════ -->
+<div class="screen" id="s-calendar">
+  <div class="topbar"><div><div class="back" onclick="go('s-home')">← Hjem</div><div class="topbar-title">📅 Kalender</div></div><div class="tact" onclick="toast('➕ Kommer snart!')">+</div></div>
+  <div class="scroll">
+    <div class="slabel">Denne uge</div>
+    <div class="card c-blue">
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.5)"><div style="width:36px;height:36px;border-radius:12px;background:var(--blue);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0"><span style="font-size:8px">MAN</span><span style="font-size:16px;font-weight:900">24</span></div><div><div style="font-size:14px;font-weight:700">Mads: Støvsugning ✓</div><div style="font-size:11px;color:var(--text2)">Opgave · Gjort</div></div></div>
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,0.5)"><div style="width:36px;height:36px;border-radius:12px;background:var(--blue-bg);color:var(--blue);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0"><span style="font-size:8px">TIR</span><span style="font-size:16px;font-weight:900">25</span></div><div><div style="font-size:14px;font-weight:700">Sara: Opvask</div><div style="font-size:11px;color:var(--text2)">Opgave · Afventer</div></div></div>
+      <div style="display:flex;align-items:flex-start;gap:10px;padding:10px 0"><div style="width:36px;height:36px;border-radius:12px;background:var(--amber-bg);color:var(--amber);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:10px;font-weight:700;flex-shrink:0"><span style="font-size:8px">TOR</span><span style="font-size:16px;font-weight:900">27</span></div><div><div style="font-size:14px;font-weight:700">🎂 Lucas' fødselsdag!</div><div style="font-size:11px;color:var(--text2)">Husk gave!</div></div></div>
+    </div>
+  </div>
+  <div class="bnav"><button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button><button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button><button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button><button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button><button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button></div>
+</div>
+
+<!-- ════ MADPLAN ════ -->
+<div class="screen" id="s-meals">
+  <div class="topbar"><div><div class="back" onclick="go('s-home')">← Hjem</div><div class="topbar-title">🍽️ Madplan</div></div><div class="tact" onclick="addMealToShop()" title="Tilføj til indkøbsliste">🛒</div></div>
+  <div class="scroll">
+    <div class="slabel">Denne uge – tryk en dag for at redigere</div>
+    <div class="card c-green" id="meals-list"><div class="empty">Indlæser...</div></div>
+  </div>
+  <div class="bnav"><button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button><button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button><button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button><button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button><button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button></div>
+</div>
+
+<!-- ════ RENGØRING ════ -->
+<div class="screen" id="s-cleaning">
+  <div class="topbar"><div><div class="back" onclick="go('s-home')">← Hjem</div><div class="topbar-title">🧹 Rengøring</div></div><div class="tact" onclick="openModal('m-cleaning')">+</div></div>
+  <div class="scroll">
+    <div class="slabel">Status</div>
+    <div class="card c-blue" id="cleaning-list"><div class="empty">Indlæser...</div></div>
+  </div>
+  <div class="bnav"><button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button><button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button><button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button><button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button><button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button></div>
+</div>
+
+<!-- ════ FØDSELSDAGE ════ -->
+<div class="screen" id="s-bdays">
+  <div class="topbar"><div><div class="back" onclick="go('s-home')">← Hjem</div><div class="topbar-title">🎂 Fødselsdage</div></div><div class="tact" onclick="openModal('m-bday')">+</div></div>
+  <div class="scroll">
+    <div class="slabel">Kommende fødselsdage</div>
+    <div class="card c-amber" id="bdays-list"><div class="empty">Indlæser...</div></div>
+  </div>
+  <div class="bnav"><button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button><button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button><button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button><button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button><button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button></div>
+</div>
+
+<!-- ════ NOTER ════ -->
+<div class="screen" id="s-notes">
+  <div class="topbar">
+    <div><div class="back" onclick="go('s-home')">← Hjem</div><div class="topbar-title">📝 Noter</div></div>
+    <div class="tact" onclick="openModal('m-note')">+</div>
+  </div>
+  <div class="scroll">
+    <div class="slabel">Dine noter</div>
+    <div id="note-list"><div class="empty">Ingen noter – tryk + for at tilføje</div></div>
+  </div>
+  <div class="bnav">
+    <button class="nb on" onclick="go('s-home')"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb g" onclick="go('s-shop')"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb p" onclick="go('s-prices')"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb a" onclick="go('s-me')"><span class="ni">👤</span>Mig</button>
+    <button class="nb adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- Note modal -->
+<div class="overlay" id="m-note" onclick="closeModal('m-note')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">📝 Ny note</div>
+    <input class="minput" id="note-title" placeholder="Titel...">
+    <input class="minput" id="note-body" placeholder="Indhold...">
+    <button class="mbtn mbtn-p" onclick="addNote()">Gem note</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-note')">Annuller</button>
+  </div>
+</div>
+
+
+<!-- ════ PRODUCT DETAIL MODAL ════ -->
+<div class="overlay" id="m-product" onclick="closeModal('m-product')">
+  <div class="modal" onclick="event.stopPropagation()" style="max-height:85vh;overflow-y:auto">
+    <div class="mhandle"></div>
+    <div id="m-product-body"></div>
+  </div>
+</div>
+
+<!-- ════ MINE BUTIKKER MODAL ════ -->
+<div class="overlay" id="m-my-stores" onclick="closeModal('m-my-stores')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div>
+    <div class="mtitle">📍 Mine butikker</div>
+    <div style="font-size:13px;color:var(--text2);font-weight:500;margin-bottom:12px">Vælg de butikker du handler mest ved. Kun disse vises i prislisten.</div>
+    <div id="my-stores-list" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:16px"></div>
+    <button class="mbtn mbtn-p" onclick="saveMyStores()">Gem butikker</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-my-stores')">Annuller</button>
+  </div>
+</div>
+
+<!-- ════ RENGØRING MODALS ════ -->
+<div class="overlay" id="m-cleaning" onclick="closeModal('m-cleaning')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🧹 Tilføj rengøringsopgave</div>
+    <input class="minput" id="clean-inp" placeholder="Fx. Støvsuge, Vaske vinduer...">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <input class="minput" id="clean-days" type="number" min="1" max="365" placeholder="Interval (dage)" style="margin-bottom:0;flex:1">
+      <div style="font-size:12px;color:var(--text2);font-weight:600;white-space:nowrap">dages interval</div>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px">
+      <button onclick="document.getElementById('clean-days').value=7" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;background:var(--white);font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">7 dage</button>
+      <button onclick="document.getElementById('clean-days').value=14" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;background:var(--white);font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">14 dage</button>
+      <button onclick="document.getElementById('clean-days').value=30" style="padding:8px;border:1.5px solid var(--border);border-radius:10px;background:var(--white);font-size:12px;font-weight:700;cursor:pointer;font-family:'Outfit',sans-serif">30 dage</button>
+    </div>
+    <button class="mbtn mbtn-p" onclick="addCleaning()">Tilføj opgave</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-cleaning')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-clean-detail" onclick="closeModal('m-clean-detail')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="clean-detail-title">🧹 Opgave</div>
+    <div id="clean-detail-info" style="font-size:13px;color:var(--text2);font-weight:600;margin-bottom:16px;background:var(--bg);border-radius:12px;padding:12px"></div>
+    <button class="mbtn mbtn-p" onclick="markClean(activeCleanIdx)" style="background:var(--green)">✅ Marker som gjort i dag</button>
+    <button class="mbtn" onclick="delCleaning(activeCleanIdx)" style="background:#fee2e2;color:#dc2626">🗑️ Slet opgave</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-clean-detail')">Luk</button>
+  </div>
+</div>
+
+<!-- ════ MADPLAN MODAL ════ -->
+<div class="overlay" id="m-meal" onclick="closeModal('m-meal')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div>
+    <div class="mtitle" id="meal-day-title">🍽️ Rediger dag</div>
+    <input class="minput" id="meal-dinner-inp" placeholder="Aftensmad (fx Spaghetti bolognese)">
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px">
+      <div style="font-size:13px;font-weight:700;color:var(--text2);white-space:nowrap">Antal personer:</div>
+      <input class="minput" id="meal-portions-inp" type="number" min="1" max="20" value="4" style="margin-bottom:0;flex:1;text-align:center;font-weight:800;font-size:18px">
+    </div>
+    <button class="mbtn mbtn-p" onclick="saveMeal()" style="background:var(--green)">✅ Gem</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-meal')">Annuller</button>
+  </div>
+</div>
+
+<!-- ════ FØDSELSDAG MODAL ════ -->
+<div class="overlay" id="m-bday" onclick="closeModal('m-bday')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🎂 Tilføj fødselsdag</div>
+    <input class="minput" id="bday-name-inp" placeholder="Navn (fx Lucas, Mormor...)">
+    <div style="font-size:12px;font-weight:700;color:var(--text2);margin-bottom:6px">Fødselsdato</div>
+    <input class="minput" id="bday-date-inp" type="date">
+    <button class="mbtn mbtn-p" onclick="addBday()" style="background:var(--amber)">🎂 Tilføj</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-bday')">Annuller</button>
+  </div>
+</div>
+
+<!-- ════ WISHLIST MODALS ════ -->
+<div class="overlay" id="m-wl-food" onclick="closeModal('m-wl-food')"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Tilføj madvare 🥦</div><input class="minput" id="wl-food-inp" placeholder="Fx. mælk, ost..."><input class="minput" id="wl-food-price" type="number" placeholder="Estimeret pris (kr)"><button class="mbtn mbtn-p" onclick="addWL('food')" style="background:var(--green)">Tilføj</button><button class="mbtn mbtn-g" onclick="closeModal('m-wl-food')">Annuller</button></div></div>
+<div class="overlay" id="m-wl-tech" onclick="closeModal('m-wl-tech')"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Tilføj elektronik 📱</div><input class="minput" id="wl-tech-inp" placeholder="Fx. iPhone, TV..."><input class="minput" id="wl-tech-price" type="number" placeholder="Estimeret pris (kr)"><button class="mbtn mbtn-p" onclick="addWL('tech')">Tilføj</button><button class="mbtn mbtn-g" onclick="closeModal('m-wl-tech')">Annuller</button></div></div>
+<div class="overlay" id="m-wl-hw" onclick="closeModal('m-wl-hw')"><div class="modal" onclick="event.stopPropagation()"><div class="mhandle"></div><div class="mtitle">Tilføj hvidevare 🫧</div><input class="minput" id="wl-hw-inp" placeholder="Fx. vaskemaskine..."><input class="minput" id="wl-hw-price" type="number" placeholder="Estimeret pris (kr)"><button class="mbtn mbtn-p" onclick="addWL('hw')" style="background:var(--teal)">Tilføj</button><button class="mbtn mbtn-g" onclick="closeModal('m-wl-hw')">Annuller</button></div></div>
+
+<!-- ════ ADMIN ════ -->
+<div class="screen" id="s-admin" style="background:#0d0f14;color:#f0f2f8">
+  <div class="topbar" style="background:#141720;border-color:#2a2f3d">
+    <div class="topbar-title" style="color:#f0f2f8">⚙️ Admin Panel</div>
+    <div class="tact" style="background:#1c2030;border-color:#2a2f3d;color:#f0f2f8" onclick="refreshAdmin()">🔄</div>
+  </div>
+  <div class="scroll">
+    <div class="adm-label">Live statistik</div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div class="adm-card"><div style="font-size:24px;font-weight:900;color:#4f8ef7" id="adm-tasks">–</div><div style="font-size:11px;color:#8892aa;font-weight:600">Opgaver</div></div>
+      <div class="adm-card"><div style="font-size:24px;font-weight:900;color:#34d399" id="adm-shop">–</div><div style="font-size:11px;color:#8892aa;font-weight:600">Indkøbsvarer</div></div>
+      <div class="adm-card"><div style="font-size:24px;font-weight:900;color:#a78bfa" id="adm-users">–</div><div style="font-size:11px;color:#8892aa;font-weight:600">Brugere</div></div>
+      <div class="adm-card"><div style="font-size:24px;font-weight:900;color:#fbbf24" id="adm-lucas">–</div><div style="font-size:11px;color:#8892aa;font-weight:600">Lucas point</div></div>
+    </div>
+    <div class="adm-label">Omsætning (demo)</div>
+    <div class="adm-card" style="margin-bottom:14px">
+      <div style="font-size:20px;font-weight:900;color:#34d399">34.210 kr</div>
+      <div style="font-size:11px;color:#8892aa;font-weight:600">Denne måned · 2.847 aktive brugere</div>
+    </div>
+  </div>
+  <div class="bnav" style="background:#141720;border-color:#2a2f3d">
+    <button class="nb" onclick="go('s-home')" style="color:#8892aa"><span class="ni">🏠</span>Hjem</button>
+    <button class="nb" onclick="go('s-shop')" style="color:#8892aa"><span class="ni">🛒</span>Indkøb</button>
+    <button class="nb" onclick="go('s-prices')" style="color:#8892aa"><span class="ni">🏷️</span>Priser</button>
+    <button class="nb" onclick="go('s-me')" style="color:#8892aa"><span class="ni">👤</span>Mig</button>
+    <button class="nb on adm admin-only" onclick="go('s-admin')"><span class="ni">⚙️</span>Admin</button>
+  </div>
+</div>
+
+<!-- ════ MODALS ════ -->
+<div class="overlay" id="m-task" onclick="closeModal('m-task')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">➕ Tilføj opgave</div>
+    <input class="minput" id="task-inp" placeholder="Hvad skal gøres?">
+    <input class="minput" id="task-who" placeholder="Hvem? (fx Mads)">
+    <input class="minput" id="task-when" placeholder="Hvornår? (fx I dag)">
+    <button class="mbtn mbtn-p" onclick="addTask()">Tilføj opgave</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-task')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-shop" onclick="closeModal('m-shop')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🛒 Tilføj vare</div>
+    <input class="minput" id="shop-inp" placeholder="Hvad skal du købe?">
+    <input class="minput" id="shop-price" type="number" placeholder="Pris (kr) – valgfri">
+    <button class="mbtn mbtn-p" onclick="addShop()" style="background:var(--green)">Tilføj vare</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-shop')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-forgot" onclick="closeModal('m-forgot')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🔑 Glemt adgangskode?</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:14px">Indtast din email – vi sender et link</div>
+    <input class="minput" id="forgot-email" type="email" placeholder="Din email">
+    <div id="forgot-ok" style="display:none;background:var(--green-bg);border:1.5px solid var(--green-lt);padding:12px;border-radius:12px;margin-bottom:10px;font-size:14px;font-weight:700;color:var(--green)">✅ Email sendt! Tjek din indbakke.</div>
+    <button class="mbtn mbtn-p" onclick="sendReset()">Send nulstillingsemail</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-forgot')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-edit-profile" onclick="closeModal('m-edit-profile')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">✏️ Rediger profil</div>
+    <input class="minput" id="edit-name" placeholder="Dit navn">
+    <input class="minput" id="edit-email" type="email" placeholder="Email">
+    <input class="minput" id="edit-av" placeholder="Avatar (emoji eller initialer)">
+    <button class="mbtn mbtn-p" onclick="saveProfile()">Gem ✓</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-edit-profile')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-change-pass" onclick="closeModal('m-change-pass')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🔑 Skift adgangskode</div>
+    <input class="minput" id="new-pass" type="password" placeholder="Ny adgangskode">
+    <input class="minput" id="conf-pass" type="password" placeholder="Bekræft ny adgangskode">
+    <div id="pass-err" style="display:none;color:#dc2626;font-size:13px;font-weight:700;margin-bottom:8px"></div>
+    <button class="mbtn mbtn-p" onclick="changePass()">Skift adgangskode</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-change-pass')">Annuller</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-language" onclick="closeModal('m-language')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🌍 Vælg sprog</div>
+    <div class="lang-grid">
+      <div class="lang-btn on" data-lang="da" onclick="setLang('da',this)">🇩🇰<br>Dansk</div>
+      <div class="lang-btn" data-lang="en" onclick="setLang('en',this)">🇬🇧<br>English</div>
+      <div class="lang-btn" data-lang="de" onclick="setLang('de',this)">🇩🇪<br>Deutsch</div>
+      <div class="lang-btn" data-lang="sv" onclick="setLang('sv',this)">🇸🇪<br>Svenska</div>
+      <div class="lang-btn" data-lang="no" onclick="setLang('no',this)">🇳🇴<br>Norsk</div>
+      <div class="lang-btn" data-lang="ar" onclick="setLang('ar',this)">🇸🇦<br>العربية</div>
+    </div>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-language')">Luk</button>
+  </div>
+</div>
+
+<div class="overlay" id="m-pin" onclick="closeModal('m-pin')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="mhandle"></div><div class="mtitle">🔒 Forældre PIN</div>
+    <div style="font-size:14px;color:var(--text2);margin-bottom:16px">Indtast PIN for at godkende opgaver</div>
+    <div style="display:flex;gap:10px;justify-content:center;margin-bottom:10px">
+      <input class="minput" id="p1" maxlength="1" type="password" style="width:56px;height:64px;text-align:center;font-size:28px;font-weight:900;padding:0;margin:0" oninput="pNext(this,'p2')">
+      <input class="minput" id="p2" maxlength="1" type="password" style="width:56px;height:64px;text-align:center;font-size:28px;font-weight:900;padding:0;margin:0" oninput="pNext(this,'p3')">
+      <input class="minput" id="p3" maxlength="1" type="password" style="width:56px;height:64px;text-align:center;font-size:28px;font-weight:900;padding:0;margin:0" oninput="pNext(this,'p4')">
+      <input class="minput" id="p4" maxlength="1" type="password" style="width:56px;height:64px;text-align:center;font-size:28px;font-weight:900;padding:0;margin:0" oninput="pCheck()">
+    </div>
+    <div id="pin-err" style="display:none;text-align:center;color:#dc2626;font-size:13px;font-weight:700;margin-bottom:8px">Forkert PIN</div>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-pin')">Annuller</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══ CONSTANTS ══
+const STORE   = 'homebase_v5';
+const USERS   = 'homebase_users_v1';
+const SESSION = 'homebase_session_v1';
+const ADMIN_EMAIL = ['admin','homebase.dk'].join('@');
+const ADMIN_PASS  = 'homebase2024';
+const PIN = '1234';
+
+// ══ ALL PRODUCTS CATALOG ══
+const ALL_STORES_LIST = [
+  {id:'netto',name:'Netto',emoji:'🔴'},
+  {id:'rema',name:'Rema 1000',emoji:'🔵'},
+  {id:'lidl',name:'Lidl',emoji:'🟡'},
+  {id:'aldi',name:'Aldi',emoji:'🟠'},
+  {id:'foetex',name:'Føtex',emoji:'🟣'},
+  {id:'bilka',name:'Bilka',emoji:'⚫'},
+  {id:'meny',name:'Meny',emoji:'🟢'},
+  {id:'coop',name:'Coop',emoji:'🔶'},
+  {id:'elgiganten',name:'Elgiganten',emoji:'🔌'},
+  {id:'power',name:'Power',emoji:'⚡'},
+  {id:'proshop',name:'Proshop',emoji:'💻'},
+  {id:'jysk',name:'JYSK',emoji:'🛏️'},
+  {id:'ikea',name:'IKEA',emoji:'🪑'},
+  {id:'bauhaus',name:'Bauhaus',emoji:'🔨'},
+  {id:'silvan',name:'Silvan',emoji:'🌲'},
+  {id:'hm',name:'H&M',emoji:'👕'},
+  {id:'zara',name:'Zara',emoji:'👗'},
+  {id:'zalando',name:'Zalando',emoji:'👟'},
+];
+const ALL_PRODUCTS = [
+  // ── MAD ──
+  {id:'f01',cat:'food',name:'Øko sødmælk 1L',brand:'Arla',emoji:'🥛',stores:{Netto:12.95,'Rema 1000':13.50,Coop:13.95,Lidl:11.95,Aldi:12.50,Føtex:14.50}},
+  {id:'f02',cat:'food',name:'Letmælk 1L',brand:'Arla',emoji:'🥛',stores:{Netto:10.95,'Rema 1000':11.25,Coop:11.50,Lidl:9.95,Aldi:10.50}},
+  {id:'f03',cat:'food',name:'Smør 250g',brand:'Lurpak',emoji:'🧈',stores:{Netto:24.95,'Rema 1000':25.50,Coop:26.95,Aldi:22.95,Lidl:23.50}},
+  {id:'f04',cat:'food',name:'Danbo ost 400g',brand:'Castello',emoji:'🧀',stores:{Netto:28.95,'Rema 1000':29.50,Coop:31.95,Lidl:26.50,Aldi:27.50}},
+  {id:'f05',cat:'food',name:'Æg 10 stk øko',brand:'Frilandsæg',emoji:'🥚',stores:{Netto:32.95,'Rema 1000':33.50,Coop:34.95,Aldi:29.95,Lidl:31.50}},
+  {id:'f06',cat:'food',name:'Rugbrød 750g',brand:'Schulstad',emoji:'🍞',stores:{Netto:18.95,'Rema 1000':19.50,Coop:20.95,Lidl:17.50,Aldi:18.00}},
+  {id:'f07',cat:'food',name:'Kyllingefilet 500g',brand:'Danpo',emoji:'🍗',stores:{Netto:39.95,'Rema 1000':41.50,Coop:44.95,Lidl:37.50,Aldi:38.95}},
+  {id:'f08',cat:'food',name:'Hakket oksekød 500g',brand:'Friland',emoji:'🥩',stores:{Netto:44.95,'Rema 1000':46.50,Coop:49.95,Aldi:42.50,Lidl:43.95}},
+  {id:'f09',cat:'food',name:'Laks 400g',brand:'Marine Harvest',emoji:'🐟',stores:{Netto:49.95,'Rema 1000':52.50,Coop:54.95,Lidl:46.50,Aldi:48.50}},
+  {id:'f10',cat:'food',name:'Bananer 1kg',brand:'Chiquita',emoji:'🍌',stores:{Netto:14.95,'Rema 1000':15.50,Coop:16.95,Lidl:13.50,Aldi:13.95}},
+  {id:'f11',cat:'food',name:'Æbler 1kg',emoji:'🍎',stores:{Netto:19.95,'Rema 1000':20.50,Coop:22.95,Aldi:17.95,Lidl:18.50}},
+  {id:'f12',cat:'food',name:'Gulerødder 1kg',emoji:'🥕',stores:{Netto:8.95,'Rema 1000':9.25,Coop:9.95,Lidl:7.95,Aldi:8.25}},
+  {id:'f13',cat:'food',name:'Broccoli 1 stk',emoji:'🥦',stores:{Netto:12.95,'Rema 1000':13.25,Coop:14.50,Aldi:11.50,Lidl:11.95}},
+  {id:'f14',cat:'food',name:'Pasta 500g',brand:'Barilla',emoji:'🍝',stores:{Netto:9.95,'Rema 1000':10.25,Coop:11.50,Aldi:8.50,Lidl:8.95}},
+  {id:'f15',cat:'food',name:'Ris 1kg',emoji:'🍚',stores:{Netto:16.95,'Rema 1000':17.50,Coop:18.95,Lidl:14.95,Aldi:15.50}},
+  {id:'f16',cat:'food',name:'Kaffe 500g',brand:'Nescafé',emoji:'☕',stores:{Netto:49.95,'Rema 1000':51.50,Coop:54.95,Aldi:44.95,Lidl:46.95}},
+  {id:'f17',cat:'food',name:'Juice appelsin 1L',brand:'Tropicana',emoji:'🧃',stores:{Netto:19.95,'Rema 1000':20.50,Coop:22.95,Aldi:17.50,Lidl:18.50}},
+  {id:'f18',cat:'food',name:'Toiletpapir 24 ruller',brand:'Lambi',emoji:'🧻',stores:{Netto:69.95,'Rema 1000':71.50,Coop:74.95,Lidl:64.95,Aldi:62.95}},
+  {id:'f19',cat:'food',name:'Opvaskemiddel 500ml',brand:'Fairy',emoji:'🧼',stores:{Netto:19.95,'Rema 1000':20.50,Coop:22.95,Aldi:16.95,Lidl:17.50}},
+  {id:'f20',cat:'food',name:'Cola 1.5L',brand:'Coca-Cola',emoji:'🥤',stores:{Netto:17.95,'Rema 1000':18.50,Coop:19.95,Aldi:15.95,Lidl:16.50}},
+  {id:'f21',cat:'food',name:'Havregryn 1kg',brand:'Quaker',emoji:'🌾',stores:{Netto:14.95,'Rema 1000':15.50,Coop:16.95,Aldi:12.95,Lidl:13.50}},
+  {id:'f22',cat:'food',name:'Chokolade 100g',brand:'Anthon Berg',emoji:'🍫',stores:{Netto:22.95,'Rema 1000':23.50,Coop:24.95,Lidl:19.95,Aldi:20.50}},
+  {id:'f23',cat:'food',name:'Yoghurt naturel 500g',brand:'Arla',emoji:'🍶',stores:{Netto:14.95,'Rema 1000':15.25,Coop:15.95,Lidl:13.50,Aldi:13.95}},
+  {id:'f24',cat:'food',name:'Olivenolie 500ml',brand:'Monini',emoji:'🫙',stores:{Netto:39.95,'Rema 1000':41.50,Coop:44.95,Lidl:36.50,Aldi:37.95}},
+  {id:'f25',cat:'food',name:'Tun på dåse 185g',brand:'John West',emoji:'🐟',stores:{Netto:12.95,'Rema 1000':13.50,Coop:14.95,Aldi:11.95,Lidl:12.50}},
+  {id:'f26',cat:'food',name:'Chips 175g',brand:"Lay's",emoji:'🍟',stores:{Netto:19.95,'Rema 1000':20.50,Coop:22.95,Aldi:17.50,Lidl:18.50}},
+  {id:'f27',cat:'food',name:'Bacon 200g',brand:'Tulip',emoji:'🥓',stores:{Netto:24.95,'Rema 1000':25.95,Coop:27.95,Aldi:22.50,Lidl:23.50}},
+  {id:'f28',cat:'food',name:'Tomatsovs 500g',brand:'Heinz',emoji:'🍅',stores:{Netto:17.95,'Rema 1000':18.50,Coop:19.95,Aldi:15.95,Lidl:16.50}},
+  {id:'f29',cat:'food',name:'Müsli 750g',brand:'Kellogg\'s',emoji:'🥣',stores:{Netto:29.95,'Rema 1000':31.50,Coop:33.95,Aldi:26.50,Lidl:27.95}},
+  {id:'f30',cat:'food',name:'Frisk appelsinjuice 1L',brand:'Tropicana',emoji:'🍊',stores:{Netto:22.95,'Rema 1000':23.50,Coop:25.95,Aldi:19.95,Lidl:20.95}},
+  // ── ELEKTRONIK ──
+  {id:'t01',cat:'tech',name:'iPhone 15 128GB',brand:'Apple',emoji:'📱',stores:{Elgiganten:6499,Power:6599,Proshop:6199}},
+  {id:'t02',cat:'tech',name:'Samsung Galaxy S24',brand:'Samsung',emoji:'📱',stores:{Elgiganten:5999,Power:6099,Proshop:5799}},
+  {id:'t03',cat:'tech',name:'Samsung 55" 4K TV',brand:'Samsung',emoji:'📺',stores:{Elgiganten:3299,Power:3499,Proshop:3199}},
+  {id:'t04',cat:'tech',name:'Sony WH-1000XM5',brand:'Sony',emoji:'🎧',stores:{Elgiganten:2499,Power:2299,Proshop:2199}},
+  {id:'t05',cat:'tech',name:'MacBook Air M2',brand:'Apple',emoji:'💻',stores:{Elgiganten:9499,Power:9699,Proshop:8999}},
+  {id:'t06',cat:'tech',name:'iPad 10. gen 64GB',brand:'Apple',emoji:'📟',stores:{Elgiganten:3299,Power:3399,Proshop:3199}},
+  {id:'t07',cat:'tech',name:'AirPods Pro 2',brand:'Apple',emoji:'🎵',stores:{Elgiganten:1999,Power:2099,Proshop:1899}},
+  {id:'t08',cat:'tech',name:'Nintendo Switch',brand:'Nintendo',emoji:'🎮',stores:{Elgiganten:1999,Power:2099,Proshop:1949}},
+  {id:'t09',cat:'tech',name:'PS5 Digital',brand:'Sony',emoji:'🎮',stores:{Elgiganten:3699,Power:3799,Proshop:3649}},
+  {id:'t10',cat:'tech',name:'LG OLED 65"',brand:'LG',emoji:'📺',stores:{Elgiganten:8999,Power:9299,Proshop:8799}},
+  {id:'t11',cat:'tech',name:'Kindle Paperwhite',brand:'Amazon',emoji:'📖',stores:{Elgiganten:999,Power:1099,Proshop:949}},
+  {id:'t12',cat:'tech',name:'Bose QuietComfort 45',brand:'Bose',emoji:'🎧',stores:{Elgiganten:2799,Power:2699,Proshop:2599}},
+  {id:'t13',cat:'tech',name:'GoPro Hero 12',brand:'GoPro',emoji:'📷',stores:{Elgiganten:2999,Power:3099,Proshop:2899}},
+  {id:'t14',cat:'tech',name:'Garmin Forerunner 265',brand:'Garmin',emoji:'⌚',stores:{Elgiganten:3499,Power:3599,Proshop:3299}},
+  {id:'t15',cat:'tech',name:'JBL Charge 5',brand:'JBL',emoji:'🔊',stores:{Elgiganten:999,Power:1099,Proshop:949}},
+  // ── HVIDEVARER ──
+  {id:'h01',cat:'hw',name:'Bosch vaskemaskine 8kg',brand:'Bosch',emoji:'🫧',stores:{Elgiganten:3999,Power:4299,JYSK:4499}},
+  {id:'h02',cat:'hw',name:'Samsung tørretumbler 8kg',brand:'Samsung',emoji:'💨',stores:{Elgiganten:4499,Power:4699,JYSK:4899}},
+  {id:'h03',cat:'hw',name:'Siemens køleskab 200L',brand:'Siemens',emoji:'❄️',stores:{Elgiganten:4199,Power:4599,Proshop:3999}},
+  {id:'h04',cat:'hw',name:'Miele opvaskemaskine',brand:'Miele',emoji:'🍽️',stores:{Elgiganten:5499,Power:5799,Proshop:5299}},
+  {id:'h05',cat:'hw',name:'Kaffemaskine Nespresso',brand:'Nespresso',emoji:'☕',stores:{Elgiganten:1299,Power:1399,JYSK:1199}},
+  {id:'h06',cat:'hw',name:'Støvsuger Dyson V15',brand:'Dyson',emoji:'🌀',stores:{Elgiganten:4999,Power:5199,Proshop:4799}},
+  {id:'h07',cat:'hw',name:'Mikroovn 25L',brand:'Samsung',emoji:'📦',stores:{Elgiganten:699,Power:799,JYSK:649}},
+  {id:'h08',cat:'hw',name:'Fryseboks 100L',brand:'Bosch',emoji:'🧊',stores:{Elgiganten:1999,Power:2199,JYSK:1899}},
+  {id:'h09',cat:'hw',name:'Luftrenser',brand:'Philips',emoji:'💨',stores:{Elgiganten:1599,Power:1699,Proshop:1499}},
+  {id:'h10',cat:'hw',name:'Robotstøvsuger',brand:'iRobot',emoji:'🤖',stores:{Elgiganten:2499,Power:2699,Proshop:2299}},
+  // ── BYGGEMARKED ──
+  {id:'b01',cat:'build',name:'Bosch slagbor',brand:'Bosch',emoji:'🔨',stores:{Bauhaus:699,'Harald Nyborg':599,Silvan:649}},
+  {id:'b02',cat:'build',name:'Maling hvid 10L',brand:'Flügger',emoji:'🎨',stores:{Bauhaus:229,Silvan:249,'Harald Nyborg':219}},
+  {id:'b03',cat:'build',name:'JYSK seng 140x200',brand:'JYSK',emoji:'🛏️',stores:{JYSK:1299,Bauhaus:1499}},
+  {id:'b04',cat:'build',name:'Laminatgulv 2m²',emoji:'🪵',stores:{Bauhaus:149,Silvan:169,'Harald Nyborg':139}},
+  {id:'b05',cat:'build',name:'Skruer 200 stk',brand:'Spax',emoji:'🪛',stores:{Bauhaus:49,Silvan:55,'Harald Nyborg':45}},
+  {id:'b06',cat:'build',name:'Stige 3m aluminium',emoji:'🪜',stores:{Bauhaus:399,Silvan:449,'Harald Nyborg':379}},
+  {id:'b07',cat:'build',name:'Spartel sæt',emoji:'🔧',stores:{Bauhaus:149,Silvan:169,'Harald Nyborg':139}},
+  {id:'b08',cat:'build',name:'Fugepistol',emoji:'🔫',stores:{Bauhaus:99,Silvan:119,'Harald Nyborg':89}},
+  {id:'b09',cat:'build',name:'Elkedel Bosch',brand:'Bosch',emoji:'🫖',stores:{Elgiganten:299,Power:329,'Harald Nyborg':279}},
+  {id:'b10',cat:'build',name:'IKEA Billy reol',brand:'IKEA',emoji:'📚',stores:{IKEA:299}},
+  // ── TØJ & MODE ──
+  {id:'c01',cat:'fashion',name:'Nike Air Max 270',brand:'Nike',emoji:'👟',stores:{Zalando:849,'JD Sports':999,'H&M':0}},
+  {id:'c02',cat:'fashion',name:'Levi\'s 501 jeans',brand:'Levi\'s',emoji:'👖',stores:{Zalando:699,'Levi\'s':799,Zara:749}},
+  {id:'c03',cat:'fashion',name:'H&M basic t-shirt',brand:'H&M',emoji:'👕',stores:{'H&M':99,Zara:129,Zalando:149}},
+  {id:'c04',cat:'fashion',name:'Adidas hoodie',brand:'Adidas',emoji:'🧥',stores:{Zalando:499,'JD Sports':549,'H&M':449}},
+  {id:'c05',cat:'fashion',name:'Zara kjole',brand:'Zara',emoji:'👗',stores:{Zara:349,Zalando:379,'H&M':299}},
+  {id:'c06',cat:'fashion',name:'Nike træningstøj sæt',brand:'Nike',emoji:'🩳',stores:{Zalando:399,'JD Sports':449,'H&M':349}},
+  {id:'c07',cat:'fashion',name:'Vinter jakke',brand:'Jack & Jones',emoji:'🧥',stores:{Zalando:599,'H&M':549,Zara:649}},
+  {id:'c08',cat:'fashion',name:'Sneakers hvide',brand:'Vans',emoji:'👟',stores:{Zalando:499,'JD Sports':549,'H&M':0}},
+  {id:'c09',cat:'fashion',name:'Børne vinterstøvler',emoji:'🥾',stores:{'H&M':249,Zalando:299,Zara:279}},
+  {id:'c10',cat:'fashion',name:'Pyjamasæt børn',emoji:'🌙',stores:{'H&M':149,Zara:179,Zalando:199}},
+];
+
+const MILESTONES=[
+  {pts:50,emoji:'🌟',name:'Stjerne'},{pts:100,emoji:'🏅',name:'Medalje'},
+  {pts:150,emoji:'🏆',name:'Trofæ'},{pts:200,emoji:'👑',name:'Krone'},
+  {pts:250,emoji:'🚀',name:'Raket'},{pts:300,emoji:'💎',name:'Diamant'},
+];
+
+// ══ DATA ══
+function defaultD(){
+  return {
+    tasks:[],
+    shop:[],
+    notes:[],
+    kids:{
+      lucas:{name:'Lucas',pts:75,tasks:[
+        {id:'lt1',text:'Rydde værelse',pts:20,state:'done'},
+        {id:'lt2',text:'Dække bord',pts:10,state:'idle'},
+        {id:'lt3',text:'Tage opvasken',pts:15,state:'idle'},
+      ]},
+      emma:{name:'Emma',pts:50,tasks:[
+        {id:'et1',text:'Lægge tøj sammen',pts:15,state:'idle'},
+        {id:'et2',text:'Vande blomster',pts:10,state:'idle'},
+        {id:'et3',text:'Rydde stuen',pts:15,state:'idle'},
+      ]}
+    },
+    cleaning:[
+      {id:'c1',text:'Støvsuge',intervalDays:7,lastDone:null},
+      {id:'c2',text:'Gøre rent i badeværelse',intervalDays:7,lastDone:null},
+      {id:'c3',text:'Vaske vinduer',intervalDays:30,lastDone:null},
+      {id:'c4',text:'Vaske gulve',intervalDays:14,lastDone:null},
+    ],
+    meals:{
+      mon:{dinner:'',portions:4},tue:{dinner:'',portions:4},
+      wed:{dinner:'',portions:4},thu:{dinner:'',portions:4},fri:{dinner:'',portions:4},
+      sat:{dinner:'',portions:4},sun:{dinner:'',portions:4},
+    },
+    bdays:[
+      {name:'Lucas',date:'2020-03-27'},
+      {name:'Mormor Birthe',date:'1950-04-05'},
+      {name:'Emma',date:'2021-05-14'},
+    ],
+    profile:{name:'Mads & Sara',email:'',avatar:'MK',hhid:'',hhname:''},
+    settings:{lang:'da',gps:true,notif:true,dark:false,myStores:['Netto','Rema 1000','Lidl','Aldi']},
+    plan:'familie'
+  };
+}
+
+let D = (()=>{try{const s=localStorage.getItem(STORE);return s?{...defaultD(),...JSON.parse(s)}:defaultD();}catch(e){return defaultD();}})();
+// Migrate: ensure new fields exist even when old localStorage data lacks them
+(()=>{try{
+  const dd=defaultD();
+  // meals: must be an object with mon-sun
+  if(!D.meals||typeof D.meals!=='object'||!D.meals.mon)D.meals=dd.meals;
+  // bdays: must be an array
+  if(!Array.isArray(D.bdays))D.bdays=dd.bdays;
+  // cleaning: must be array with intervalDays
+  if(!Array.isArray(D.cleaning)||!D.cleaning.length||(D.cleaning[0]&&D.cleaning[0].intervalDays===undefined))D.cleaning=dd.cleaning;
+  // settings: ensure dark exists
+  if(!D.settings)D.settings=dd.settings;
+  if(D.settings.dark===undefined)D.settings.dark=false;
+  // kids: ensure name fields
+  if(!D.kids)D.kids=dd.kids;
+  if(!D.kids.lucas)D.kids.lucas=dd.kids.lucas;
+  if(!D.kids.emma)D.kids.emma=dd.kids.emma;
+  if(!D.kids.lucas.name)D.kids.lucas.name='Lucas';
+  if(!D.kids.emma.name)D.kids.emma.name='Emma';
+  // wl: ensure wishlist
+  if(!D.wl)D.wl=dd.wl||{food:[],tech:[],hw:[]};
+  // settings.myStores
+  if(!D.settings.myStores)D.settings.myStores=['Netto','Rema 1000','Lidl','Aldi'];
+}catch(e){console.warn('Migration warning:',e);}})();
+let currentUser = null;
+let signupData = {};
+let hhMode = 'create';
+let obStep = 0;
+const obData=[
+  {em:'🏠',t:'Velkommen til Homebase!',s:'Organiser din husstand og find de bedste priser.',btn:'Næste →'},
+  {em:'🛒',t:'Spar penge på indkøb',s:'Vi finder automatisk de billigste priser – Netto, Rema, Lidl og mange flere.',btn:'Næste →'},
+  {em:'🚀',t:'Klar til at starte!',s:'2 uger gratis – intet kreditkort kræves!',btn:'Kom i gang!'},
+];
+
+function save(){try{localStorage.setItem(STORE,JSON.stringify(D));}catch(e){}}
+
+// ══ USERS DB ══
+function getUsers(){try{return JSON.parse(localStorage.getItem(USERS)||'[]');}catch(e){return [];}}
+function saveUsers(u){localStorage.setItem(USERS,JSON.stringify(u));}
+function findUser(email){return getUsers().find(u=>u.email.toLowerCase()===email.toLowerCase());}
+function generateHHID(){
+  const c='0123456789ABCDEFGHJKLMNPQRSTUVWXYZ';
+  return 'HB-'+Array.from({length:6},()=>c[Math.floor(Math.random()*c.length)]).join('');
+}
+
+// ══ AUTH ══
+function doLogin(){
+  const email=(document.getElementById('login-email').value||'').trim().toLowerCase();
+  const pass=(document.getElementById('login-pass').value||'').trim();
+  const err=document.getElementById('login-err');
+  if(!email||!pass){showErr(err,'Udfyld email og adgangskode');return;}
+  // Admin
+  if(email===ADMIN_EMAIL&&pass===ADMIN_PASS){
+    currentUser={email,isAdmin:true};
+    saveSession();
+    err.style.display='none';
+    goOnboard();
+    setTimeout(activateAdmin,200);
+    return;
+  }
+  // Normal user fra USERS_DB
+  const user=findUser(email);
+  if(user&&user.pass===pass){
+    currentUser={email,isAdmin:false,hhid:user.hhid,hhname:user.hhname};
+    D.profile.name=user.name;
+    D.profile.email=user.email;
+    D.profile.hhid=user.hhid;
+    D.profile.hhname=user.hhname;
+    save();
+    saveSession();
+    err.style.display='none';
+    const wrap=document.getElementById('profile-hhid-wrap');
+    const idEl=document.getElementById('profile-hhid');
+    if(wrap&&user.hhid)wrap.style.display='block';
+    if(idEl&&user.hhid)idEl.textContent=user.hhid;
+    goOnboard();
+    return;
+  }
+  if(!email.includes('@')){showErr(err,'Indtast en gyldig email');return;}
+  showErr(err,'Forkert email eller adgangskode');
+}
+
+function showErr(el,msg){el.textContent=msg;el.style.display='block';setTimeout(()=>el.style.display='none',3000);}
+
+function socialLogin(provider){
+  currentUser={email:provider+'_user',isAdmin:false};
+  saveSession();
+  goOnboard();
+}
+
+function activateAdmin(){
+  document.getElementById('app-frame').classList.add('admin-active');
+  document.getElementById('admin-badge').style.display='block';
+  document.getElementById('profile-name').textContent='Admin';
+  document.getElementById('profile-av').textContent='AD';
+  toast('⚙️ Admin aktiveret!');
+}
+
+function saveSession(){localStorage.setItem(SESSION,JSON.stringify(currentUser));}
+
+function autoLogin(){
+  try{
+    const s=localStorage.getItem(SESSION);
+    if(!s)return false;
+    currentUser=JSON.parse(s);
+    if(!currentUser?.email)return false;
+    if(currentUser.isAdmin)setTimeout(activateAdmin,100);
+    if(D.profile?.hhid){
+      document.getElementById('profile-hhid-wrap').style.display='block';
+      document.getElementById('profile-hhid').textContent=D.profile.hhid;
+    }
+    go('s-home');
+    return true;
+  }catch(e){return false;}
+}
+
+function doLogout(){
+  if(!confirm('Er du sikker på at du vil logge ud?'))return;
+  fullLogout();
+}
+
+function fullLogout(){
+  currentUser=null;
+  localStorage.removeItem(SESSION);
+  // Remove admin state
+  const frame=document.getElementById('app-frame');
+  if(frame)frame.classList.remove('admin-active');
+  // Reset admin badge
+  const badge=document.getElementById('admin-badge');
+  if(badge)badge.style.display='none';
+  // Reset profile avatar
+  const pav=document.getElementById('profile-av');
+  if(pav){pav.textContent='MK';pav.style.background='';}
+  const pname=document.getElementById('profile-name');
+  if(pname)pname.textContent='Mads & Sara';
+  // Clear login fields
+  const le=document.getElementById('login-email');
+  const lp=document.getElementById('login-pass');
+  if(le)le.value='';
+  if(lp)lp.value='';
+  // Skjul sidebar + fjern offset
+  document.body.classList.remove('sidebar-on');
+  const sidebar=document.getElementById('app-sidebar');
+  if(sidebar)sidebar.style.display='none';
+  // Go to login screen safely
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const loginScreen=document.getElementById('s-login');
+  if(loginScreen)loginScreen.classList.add('active');
+  toast('👋 Du er nu logget ud');
+}
+
+// ══ SIGNUP ══
+function startSignup(){
+  signupData={};hhMode='create';selectedPlan=null;
+  ['su-name','su-email','su-pass','su-pass2'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  document.getElementById('su-t1').style.display='flex';
+  document.getElementById('su-t2').style.display='none';
+  const t3=document.getElementById('su-t3');if(t3)t3.style.display='none';
+  document.querySelectorAll('.su-plan-card').forEach(c=>c.classList.remove('selected'));
+  document.getElementById('su-step-label').textContent='Trin 1 af 3';
+  document.getElementById('su-progress').style.width='33%';
+  document.getElementById('su-err1').style.display='none';
+  showScreen('s-signup');
+}
+
+function signupBack(){
+  if(document.getElementById('su-t3')&&document.getElementById('su-t3').style.display!=='none'){
+    document.getElementById('su-t3').style.display='none';
+    document.getElementById('su-t2').style.display='flex';
+    document.getElementById('su-step-label').textContent='Trin 2 af 3';
+    document.getElementById('su-progress').style.width='66%';
+  } else if(document.getElementById('su-t2').style.display!=='none'){
+    document.getElementById('su-t2').style.display='none';
+    document.getElementById('su-t1').style.display='flex';
+    document.getElementById('su-step-label').textContent='Trin 1 af 3';
+    document.getElementById('su-progress').style.width='33%';
+  } else {
+    showScreen('s-login');
+  }
+}
+
+function goStep3(){
+  // Valider trin 2 først
+  const err=document.getElementById('su-err2');
+  if(hhMode==='create'){
+    const hhname=(document.getElementById('su-hhname')?.value||'').trim();
+    if(!hhname){err.textContent='Indtast et husstandsnavn';err.style.display='block';return;}
+  } else {
+    const hhid=(document.getElementById('su-joinid')?.value||'').trim().toUpperCase();
+    if(!hhid.startsWith('HB-')||hhid.length<8){err.textContent='Ugyldig kode – skal starte med HB-';err.style.display='block';return;}
+  }
+  err.style.display='none';
+  document.getElementById('su-t2').style.display='none';
+  document.getElementById('su-t3').style.display='flex';
+  document.getElementById('su-step-label').textContent='Trin 3 af 3';
+  document.getElementById('su-progress').style.width='66%';
+  // Reset plan selection
+  selectedPlan=null;
+  document.querySelectorAll('.su-plan-card').forEach(c=>c.classList.remove('selected'));
+}
+
+let selectedPlan=null;
+function selectPlan(plan){
+  selectedPlan=plan;
+  document.querySelectorAll('.su-plan-card').forEach(c=>c.classList.remove('selected'));
+  const card=document.getElementById('plan-card-'+plan);
+  if(card)card.classList.add('selected');
+}
+
+function signupStep3(){
+  const err=document.getElementById('su-err3');
+  if(!selectedPlan){err.textContent='Vælg en pakke for at fortsætte';err.style.display='block';return;}
+  err.style.display='none';
+
+  // Hent husstand data
+  let hhid,hhname,members=2;
+  if(hhMode==='create'){
+    hhname=(document.getElementById('su-hhname')?.value||'').trim()||signupData.name+"'s husstand";
+    members=parseInt(document.getElementById('su-members')?.value||'2');
+    hhid=generateHHID();
+  } else {
+    hhid=(document.getElementById('su-joinid')?.value||'').trim().toUpperCase();
+    hhname='Familiens husstand';
+  }
+
+  const isTrial=selectedPlan!=='free';
+  const trialEnd=isTrial?new Date(Date.now()+14*24*60*60*1000).toISOString():null;
+
+  const newUser={
+    email:signupData.email,name:signupData.name,pass:signupData.pass,
+    hhid,hhname,members,plan:selectedPlan,isTrial,trialEnd,
+    createdAt:new Date().toISOString()
+  };
+  const users=getUsers();users.push(newUser);saveUsers(users);
+
+  currentUser={email:signupData.email,isAdmin:false,hhid,hhname,plan:selectedPlan,isTrial};
+  saveSession();
+
+  D.profile.name=signupData.name;
+  D.profile.email=signupData.email;
+  D.profile.hhid=hhid;
+  D.profile.hhname=hhname;
+  D.plan=selectedPlan;
+  save();
+
+  // Vis welcome skærm
+  const planNames={free:'Gratis',basis:'Basis',premium:'Premium',familie:'Familie'};
+  document.getElementById('wl-title').textContent='Velkommen, '+signupData.name.split(' ')[0]+'! 🎉';
+  document.getElementById('wl-sub').textContent=
+    isTrial
+      ? '"'+hhname+'" er klar! Du er på '+planNames[selectedPlan]+' – 14 dage gratis.'
+      : '"'+hhname+'" er oprettet med Gratis pakken!';
+  document.getElementById('wl-hhid').textContent=hhid;
+  document.getElementById('wl-emoji').textContent=selectedPlan==='familie'?'👨‍👩‍👧‍👦':selectedPlan==='free'?'🏠':'⭐';
+
+  const wrap=document.getElementById('profile-hhid-wrap');
+  const idEl=document.getElementById('profile-hhid');
+  if(wrap)wrap.style.display='block';
+  if(idEl)idEl.textContent=hhid;
+
+  showScreen('s-welcome');
+  const canvas=document.getElementById('su-confetti');
+  if(canvas){canvas.style.display='block';spawnConfetti(canvas);setTimeout(()=>canvas.style.display='none',4000);}
+}
+
+function handleInvite(){
+  const plan=D.plan||currentUser?.plan||'free';
+  if(plan==='familie'){
+    const code=D.profile?.hhid||'HB-000000';
+    navigator.clipboard?.writeText(code).then(()=>toast('📋 Kode kopieret: '+code)).catch(()=>toast('📋 Din kode: '+code));
+  } else {
+    toast('🔒 Opgrader til Familie for at dele med andre');
+  }
+}
+
+function signupStep1(){
+  const name=(document.getElementById('su-name').value||'').trim();
+  const email=(document.getElementById('su-email').value||'').trim().toLowerCase();
+  const pass=document.getElementById('su-pass').value||'';
+  const pass2=document.getElementById('su-pass2').value||'';
+  const err=document.getElementById('su-err1');
+  if(!name||!email||!pass||!pass2){err.textContent='Udfyld alle felter';err.style.display='block';return;}
+  if(!email.includes('@')||!email.includes('.')){err.textContent='Ugyldig email adresse';err.style.display='block';return;}
+  if(pass.length<6){err.textContent='Adgangskoden skal være mindst 6 tegn';err.style.display='block';return;}
+  if(pass!==pass2){err.textContent='Adgangskoderne matcher ikke – tjek stavningen';err.style.display='block';return;}
+  if(findUser(email)){err.textContent='Denne email er allerede registreret';err.style.display='block';return;}
+  signupData={name,email,pass};
+  err.style.display='none';
+  document.getElementById('su-t1').style.display='none';
+  document.getElementById('su-t2').style.display='flex';
+  document.getElementById('su-step-label').textContent='Trin 2 af 3';
+  document.getElementById('su-progress').style.width='66%';
+  document.getElementById('su-hhname').value=name.split(' ')[0]+'s husstand';
+  document.getElementById('su-err2').style.display='none';
+}
+
+function switchHH(mode){
+  hhMode=mode;
+  document.getElementById('hh-create-fields').style.display=mode==='create'?'block':'none';
+  document.getElementById('hh-join-fields').style.display=mode==='join'?'block':'none';
+  document.getElementById('hh-btn-create').className='hh-tab'+(mode==='create'?' on':'');
+  document.getElementById('hh-btn-join').className='hh-tab'+(mode==='join'?' on':'');
+}
+
+function signupStep2(){
+  const err=document.getElementById('su-err2');
+  let hhid,hhname,members=2;
+  if(hhMode==='create'){
+    hhname=(document.getElementById('su-hhname').value||'').trim();
+    members=parseInt(document.getElementById('su-members').value||'2');
+    if(!hhname){err.textContent='Indtast et husstandsnavn';err.style.display='block';return;}
+    hhid=generateHHID();
+  } else {
+    hhid=(document.getElementById('su-joinid').value||'').trim().toUpperCase();
+    if(!hhid.startsWith('HB-')||hhid.length<8){err.textContent='Ugyldig kode – skal starte med HB-';err.style.display='block';return;}
+    hhname='Familiens husstand';
+  }
+  err.style.display='none';
+  const newUser={email:signupData.email,name:signupData.name,pass:signupData.pass,hhid,hhname,members,plan:'familie',createdAt:new Date().toISOString()};
+  const users=getUsers();users.push(newUser);saveUsers(users);
+  currentUser={email:signupData.email,isAdmin:false,hhid,hhname};
+  saveSession();
+  D.profile.name=signupData.name;
+  D.profile.email=signupData.email;
+  D.profile.hhid=hhid;
+  D.profile.hhname=hhname;
+  save();
+  document.getElementById('wl-title').textContent='Velkommen, '+signupData.name.split(' ')[0]+'! 🎉';
+  document.getElementById('wl-sub').textContent=hhMode==='create'?'"'+hhname+'" er oprettet! Del koden med familien.':'Du har joined familien!';
+  document.getElementById('wl-hhid').textContent=hhid;
+  document.getElementById('wl-emoji').textContent=hhMode==='create'?'🏠':'🤝';
+  document.getElementById('profile-hhid-wrap').style.display='block';
+  document.getElementById('profile-hhid').textContent=hhid;
+  showScreen('s-welcome');
+  const canvas=document.getElementById('su-confetti');
+  canvas.style.display='block';
+  spawnConfetti(canvas);
+  setTimeout(()=>canvas.style.display='none',4000);
+}
+
+function goApp(){goOnboard();}
+function copyHHID(){
+  const id=D.profile?.hhid||document.getElementById('wl-hhid')?.textContent||'';
+  if(!id||id==='–')return;
+  navigator.clipboard?.writeText(id).then(()=>toast('📋 Kopieret: '+id)).catch(()=>toast('📋 Din kode: '+id));
+}
+
+function sendReset(){
+  const email=document.getElementById('forgot-email').value.trim();
+  if(!email){toast('Indtast din email');return;}
+  document.getElementById('forgot-ok').style.display='block';
+  setTimeout(()=>{closeModal('m-forgot');document.getElementById('forgot-ok').style.display='none';},2500);
+}
+
+// ══ ONBOARDING ══
+function goOnboard(){obStep=0;showScreen('s-onboard');updateOb();}
+function updateOb(){
+  const d=obData[obStep];
+  document.getElementById('ob-em').textContent=d.em;
+  document.getElementById('ob-t').textContent=d.t;
+  document.getElementById('ob-s').textContent=d.s;
+  document.getElementById('ob-btn').textContent=d.btn;
+  for(let i=0;i<3;i++){
+    const el=document.getElementById('od'+i);
+    if(el){el.style.width=i===obStep?'24px':'8px';el.style.background=i===obStep?'var(--blue)':'var(--border)';}
+  }
+}
+function nextOb(){
+  obStep++;
+  if(obStep>=obData.length){go('s-home');return;}
+  updateOb();
+}
+
+// ══ NAVIGATION ══
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const s=document.getElementById(id);
+  if(s)s.classList.add('active');
+}
+
+function go(id){
+  if(id==='s-admin'&&!currentUser?.isAdmin){toast('🔒 Kun admin');return;}
+  showScreen(id);
+  const noRender=['s-login','s-signup','s-welcome','s-onboard'];
+  if(!noRender.includes(id)){render();}
+  if(id==='s-admin')refreshAdmin();
+  // Opdater sidebar aktiv-tilstand (under-sider arver nærmeste hoved-tab)
+  const map={
+    's-home':'snb-home','s-calendar':'snb-home','s-meals':'snb-home',
+    's-cleaning':'snb-home','s-bdays':'snb-home','s-notes':'snb-home','s-kids':'snb-home',
+    's-shop':'snb-shop',
+    's-prices':'snb-prices','s-wishlist':'snb-prices',
+    's-me':'snb-me',
+    's-admin':'snb-admin'
+  };
+  document.querySelectorAll('.snb').forEach(b=>b.classList.remove('on'));
+  const activeSnb=map[id];
+  if(activeSnb){const el=document.getElementById(activeSnb);if(el)el.classList.add('on');}
+  // Vis/skjul sidebar via body-klasse (styrer også screen-offset)
+  const noSidebar=noRender.includes(id);
+  document.body.classList.toggle('sidebar-on',!noSidebar);
+  const sidebar=document.getElementById('app-sidebar');
+  if(sidebar)sidebar.style.display=noSidebar?'none':'';
+}
+
+// ══ RENDER ══
+function render(){
+  renderTasks();
+  renderShop();
+  renderKids();
+  renderPrices();
+  renderWishlist();
+  renderCleaning();
+  renderMeals();
+  renderBdays();
+  updateStats();
+  updateProfile();
+  applySettings();
+  renderKidsPreview();
+  updateMyStoresDisplay();
+}
+
+function renderKidsPreview(){
+  const el=document.getElementById('kids-preview');
+  if(!el)return;
+  const lp=D.kids.lucas.pts,ep=D.kids.emma.pts;
+  const ln=D.kids.lucas.name||'Lucas',en=D.kids.emma.name||'Emma';
+  const le=getEarned(lp),ee=getEarned(ep);
+  const ls=le.length>0?le[le.length-1].emoji:'';
+  const es=ee.length>0?ee[ee.length-1].emoji:'';
+  el.innerHTML=`
+    <div class="row"><div class="row-l"><span class="re">👦</span><div><div class="rt">${ln} ${ls}</div><div class="rs">${lp} point</div></div></div><div style="font-size:18px;font-weight:900;color:var(--pink)">${lp}⭐</div></div>
+    <div class="row"><div class="row-l"><span class="re">👧</span><div><div class="rt">${en} ${es}</div><div class="rs">${ep} point</div></div></div><div style="font-size:18px;font-weight:900;color:var(--purple)">${ep}⭐</div></div>`;
+}
+
+function updateProfile(){
+  const pn=document.getElementById('profile-name');
+  const pe=document.getElementById('profile-email');
+  const pa=document.getElementById('profile-av');
+  if(pn&&!currentUser?.isAdmin)pn.textContent=D.profile.name||'Mads & Sara';
+  if(pe)pe.textContent=D.profile.email||'';
+  if(pa&&!currentUser?.isAdmin)pa.textContent=(D.profile.avatar||'MK').slice(0,2);
+  // Opdater sidebar
+  const sav=document.getElementById('sidebar-av');
+  const sname=document.getElementById('sidebar-name');
+  if(sav)sav.textContent=(D.profile.avatar||'MK').slice(0,2);
+  if(sname)sname.textContent=D.profile.name||'Mads & Sara';
+  const en=document.getElementById('edit-name');
+  const ee=document.getElementById('edit-email');
+  const ea=document.getElementById('edit-av');
+  if(en)en.value=D.profile.name||'';
+  if(ee)ee.value=D.profile.email||'';
+  if(ea)ea.value=D.profile.avatar||'';
+  const k1=document.getElementById('kid1-name-inp');
+  const k2=document.getElementById('kid2-name-inp');
+  if(k1)k1.value=D.kids.lucas.name||'Lucas';
+  if(k2)k2.value=D.kids.emma.name||'Emma';
+  const ld=document.getElementById('lucas-name-display');
+  const ed=document.getElementById('emma-name-display');
+  if(ld)ld.textContent='👦 '+(D.kids.lucas.name||'Lucas');
+  if(ed)ed.textContent='👧 '+(D.kids.emma.name||'Emma');
+  const h=new Date().getHours();
+  const greet=h<12?'Godmorgen':h<18?'God eftermiddag':'Godaften';
+  const fn=(D.profile.name||'').split(' ')[0];
+  const hg=document.getElementById('home-greeting');
+  if(hg)hg.textContent=greet+(fn?' '+fn:'')+' 👋';
+  const ht=document.getElementById('home-title');
+  if(ht)ht.textContent=fn||'Homebase';
+}
+
+function applySettings(){
+  const tg=document.getElementById('toggle-gps');
+  const tn=document.getElementById('toggle-notif');
+  const td=document.getElementById('toggle-dark');
+  if(tg)tg.classList.toggle('on',!!D.settings.gps);
+  if(tn)tn.classList.toggle('on',!!D.settings.notif);
+  if(td)td.classList.toggle('on',!!D.settings.dark);
+  document.body.classList.toggle('dark',!!D.settings.dark);
+  const langs={'da':'🇩🇰 Dansk','en':'🇬🇧 English','de':'🇩🇪 Deutsch','sv':'🇸🇪 Svenska','no':'🇳🇴 Norsk','ar':'🇸🇦 العربية'};
+  const ld=document.getElementById('lang-display');
+  if(ld)ld.textContent=(langs[D.settings.lang]||'🇩🇰 Dansk')+' ›';
+  document.documentElement.dir=D.settings.lang==='ar'?'rtl':'ltr';
+  document.querySelectorAll('.lang-btn[data-lang]').forEach(b=>b.classList.toggle('on',b.getAttribute('data-lang')===D.settings.lang));
+}
+
+function updateStats(){
+  const tr=D.tasks.filter(t=>!t.done).length;
+  const tt=D.tasks.length;
+  const sr=D.shop.filter(s=>!s.done).length;
+  const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+  el('task-count',tr);el('shop-count',sr);
+  const tb=document.getElementById('task-bar');
+  const sb=document.getElementById('shop-bar');
+  if(tb)tb.style.width=tt>0?Math.round(((tt-tr)/tt)*100)+'%':'0%';
+  if(sb)sb.style.width=D.shop.length>0?Math.round(((D.shop.length-sr)/D.shop.length)*100)+'%':'0%';
+}
+
+// ══ TASKS ══
+function renderTasks(){
+  const list=document.getElementById('task-list');
+  if(!list)return;
+  const ems=['🧹','🍽️','👕','🛁','🪟','🗑️','🧺','🛒','📦','🌿'];
+  if(!D.tasks.length){list.innerHTML='<div class="empty">Ingen opgaver – tryk + for at tilføje</div>';return;}
+  list.innerHTML=D.tasks.map((t,i)=>`
+    <div class="row">
+      <div class="row-l" onclick="toggleTask(${i})" style="flex:1">
+        <div class="chk${t.done?' done':''}"></div>
+        <div><div class="rt${t.done?' done':''}">${ems[i%ems.length]} ${t.text}</div><div class="rs">${t.who||''} · ${t.when||''}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="badge ${t.done?'b-done':'b-gray'}">${t.done?'✓':'Afventer'}</span>
+        <button onclick="delTask(${i})" style="border:none;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0">✕</button>
+      </div>
+    </div>`).join('');
+}
+function toggleTask(i){D.tasks[i].done=!D.tasks[i].done;save();toast(D.tasks[i].done?'✅ Gjort!':'↩️ Genåbnet');}
+function delTask(i){if(!confirm('Slet opgaven?'))return;D.tasks.splice(i,1);save();toast('🗑️ Slettet');}
+function addTask(){
+  const v=(document.getElementById('task-inp').value||'').trim();
+  if(!v)return;
+  D.tasks.unshift({text:v,who:document.getElementById('task-who').value||'Alle',when:document.getElementById('task-when').value||'I dag',done:false});
+  document.getElementById('task-inp').value='';
+  save();closeModal('m-task');toast('✅ Opgave tilføjet!');
+}
+
+// ══ SHOP ══
+function renderShop(query=''){
+  const lists=['shop-list','shop-list-home'].map(id=>document.getElementById(id));
+  // Synkroniser begge søgefelter
+  const s1=document.getElementById('shop-search');
+  const s2=document.getElementById('shop-search2');
+  if(query!==undefined&&query!==''){
+    if(s1&&s1.value!==query)s1.value=query;
+    if(s2&&s2.value!==query)s2.value=query;
+  }
+  const q=(query||s1?.value||s2?.value||'').toLowerCase();
+  let items=D.shop;
+  if(q)items=items.filter(it=>it.text.toLowerCase().includes(q));
+  if(!items.length){
+    const html=q?'<div class="empty">Ingen varer matcher "'+q+'"</div>':'<div class="empty">Listen er tom – tryk + for at tilføje</div>';
+    lists.forEach(l=>{if(l)l.innerHTML=html;});
+    const st=document.getElementById('shop-total');if(st)st.textContent='0 kr';
+    return;
+  }
+  const html=items.map(item=>{
+    const ri=D.shop.indexOf(item);
+    const cat=ALL_PRODUCTS.find(p=>p.name===item.text||p.id===item.ean);
+    let storeInfo='';let price=item.price||0;
+    if(cat&&cat.stores){
+      const sorted=Object.entries(cat.stores).filter(([s,v])=>v>0).sort((a,b)=>a[1]-b[1]);
+      if(sorted.length){price=sorted[0][1];storeInfo='📍 Billigst: '+sorted[0][0]+' – '+sorted[0][1].toFixed(2).replace('.',',')+' kr';}
+    }
+    const em=cat?.emoji||item.emoji||'🛒';
+    return `<div class="row">
+      <div class="row-l" onclick="toggleShop(${ri})" style="flex:1">
+        <div class="chk g${item.done?' done':''}"></div>
+        <div><div class="rt${item.done?' done':''}">${em} ${item.text}</div><div class="rs">${storeInfo||'Tilføjet manuelt'}</div></div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        <span class="badge b-green">${price?'~'+price.toFixed(2).replace('.',',')+'kr':''}</span>
+        <button onclick="delShop(${ri})" style="border:none;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0">✕</button>
+      </div>
+    </div>`;
+  }).join('');
+  lists.forEach(l=>{if(l)l.innerHTML=html;});
+  const total=D.shop.reduce((s,item)=>{const cat=ALL_PRODUCTS.find(p=>p.name===item.text);const p=item.price||(cat?Object.values(cat.stores||{}).filter(v=>v>0).sort((a,b)=>a-b)[0]||0:0);return s+p;},0);
+  const st=document.getElementById('shop-total');if(st)st.textContent='~'+total.toFixed(2).replace('.',',')+' kr';
+}
+function toggleShop(i){D.shop[i].done=!D.shop[i].done;save();toast(D.shop[i].done?'✅ Købt!':'↩️ Ikke købt');}
+function delShop(i){if(!confirm('Fjern varen?'))return;D.shop.splice(i,1);save();toast('🗑️ Fjernet');}
+function addShop(){
+  const v=(document.getElementById('shop-inp').value||'').trim();
+  if(!v)return;
+  const price=parseFloat(document.getElementById('shop-price').value||'0')||0;
+  const cat=ALL_PRODUCTS.find(p=>p.name.toLowerCase().includes(v.toLowerCase()));
+  const bestPrice=cat?Object.values(cat.stores||{}).filter(x=>x>0).sort((a,b)=>a-b)[0]||0:price;
+  D.shop.unshift({text:v,done:false,price:bestPrice,ean:cat?cat.id:'',emoji:cat?cat.emoji:'🛒'});
+  document.getElementById('shop-inp').value='';
+  document.getElementById('shop-price').value='';
+  save();closeModal('m-shop');toast('✅ "'+v+'" tilføjet!');
+}
+
+// ══ PRICES ══
+let priceQuery='', priceCat='all', priceShowAll=false;
+
+function renderPrices(){
+  const list=document.getElementById('prices-list');
+  if(!list)return;
+  const q=priceQuery.toLowerCase();
+  const myStores=D.settings.myStores||[];
+  let products=ALL_PRODUCTS.filter(p=>{
+    if(priceCat!=='all'&&p.cat!==priceCat)return false;
+    if(q&&!(p.name.toLowerCase().includes(q)||(p.brand||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+  // update store filter label
+  const lbl=document.getElementById('price-store-label');
+  const btn=document.getElementById('price-store-btn');
+  if(lbl){
+    if(!priceShowAll&&myStores.length){
+      lbl.style.display='block';
+      lbl.textContent='📍 Viser priser fra: '+myStores.join(', ');
+    } else {
+      lbl.style.display='none';
+    }
+  }
+  if(btn)btn.style.background=priceShowAll?'var(--border)':'var(--blue-lt)';
+  if(!products.length){list.innerHTML='<div class="empty">Ingen produkter fundet</div>';return;}
+  list.innerHTML=products.map(p=>{
+    let storeEntries=Object.entries(p.stores||{}).filter(([s,v])=>v>0);
+    if(!priceShowAll&&myStores.length){
+      const filtered=storeEntries.filter(([s])=>myStores.includes(s));
+      if(filtered.length)storeEntries=filtered;
+    }
+    storeEntries.sort((a,b)=>a[1]-b[1]);
+    const best=storeEntries[0];
+    const fmt=v=>v>=100?Math.round(v).toLocaleString('da-DK')+' kr':v.toFixed(2).replace('.',',')+' kr';
+    return `<div class="pcard" onclick="openProductDetail('${p.id}')">
+      <div class="pcard-em">${p.emoji||'📦'}</div>
+      <div class="pcard-info">
+        <div class="pcard-name">${p.name}</div>
+        <div class="pcard-brand">${p.brand||'Vejledende pris'}</div>
+        ${best?`<div class="pcard-best">📍 ${best[0]} — ${fmt(best[1])}</div>`:''}
+        <div class="pcard-stores">${storeEntries.map((s,i)=>`<span class="pcard-sb ${i===0?'b-green':'b-gray'}">${s[0]}: ${fmt(s[1])}</span>`).join('')}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function searchProducts(q){priceQuery=q;renderPrices();}
+function filterPriceCat(cat,btn){
+  priceCat=cat;
+  document.querySelectorAll('.pcat-btn').forEach(b=>b.classList.remove('on'));
+  if(btn)btn.classList.add('on');
+  renderPrices();
+}
+function togglePriceStoreFilter(){priceShowAll=!priceShowAll;renderPrices();}
+
+function openProductDetail(id){
+  const p=ALL_PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  const myStores=D.settings.myStores||[];
+  const entries=Object.entries(p.stores||{}).filter(([s,v])=>v>0).sort((a,b)=>a[1]-b[1]);
+  const fmt=v=>v>=100?Math.round(v).toLocaleString('da-DK')+' kr':v.toFixed(2).replace('.',',')+' kr';
+  const el=document.getElementById('m-product');
+  if(!el)return;
+  el.querySelector('#m-product-body').innerHTML=`
+    <div style="text-align:center;padding:10px 0 16px">
+      <div style="font-size:52px">${p.emoji||'📦'}</div>
+      <div style="font-size:18px;font-weight:900;margin-top:6px">${p.name}</div>
+      <div style="font-size:12px;color:var(--text2);font-weight:600">${p.brand||''}</div>
+    </div>
+    <div class="slabel">Priser per butik</div>
+    ${entries.map((s,i)=>`<div class="row" style="margin-bottom:7px">
+      <div class="row-l"><span class="re">${myStores.includes(s[0])?'📍':'🏪'}</span><div><div class="rt">${s[0]}</div><div class="rs">${myStores.includes(s[0])?'Din butik':''}</div></div></div>
+      <span class="badge ${i===0?'b-green':'b-gray'}">${fmt(s[1])}${i===0?' ★':''}</span>
+    </div>`).join('')}
+    <div style="font-size:10px;color:var(--text3);text-align:center;padding:8px 0">Vejledende priser · tjek altid aktuel pris</div>
+    <button class="mbtn mbtn-p" onclick="addProductToWishlist('${p.id}');closeModal('m-product')">🛍️ Gem til ønskeliste</button>
+    <button class="mbtn mbtn-g" onclick="closeModal('m-product')">Luk</button>
+  `;
+  openModal('m-product');
+}
+
+function addProductToWishlist(id){
+  const p=ALL_PRODUCTS.find(x=>x.id===id);
+  if(!p)return;
+  if(!D.wl)D.wl={food:[],tech:[],hw:[]};
+  const catMap={food:'food',tech:'tech',hw:'hw',build:'hw',fashion:'tech'};
+  const cat=catMap[p.cat]||'food';
+  if(!D.wl[cat])D.wl[cat]=[];
+  const entries=Object.entries(p.stores||{}).filter(([s,v])=>v>0).sort((a,b)=>a[1]-b[1]);
+  const bestPrice=entries[0]?entries[0][1]:0;
+  D.wl[cat].push({text:p.name,price:Math.round(bestPrice)});
+  save();renderWishlist();toast('🛍️ "'+p.name+'" tilføjet til ønskeliste!');
+}
+
+function openMyStores(){
+  const myStores=D.settings.myStores||[];
+  const allNames=ALL_STORES_LIST.map(s=>s.name);
+  const el=document.getElementById('my-stores-list');
+  if(el){
+    el.innerHTML=ALL_STORES_LIST.map(s=>{
+      const on=myStores.includes(s.name);
+      return `<span class="store-chip ${on?'on':''}" onclick="this.classList.toggle('on')" data-store="${s.name}">${s.emoji} ${s.name}</span>`;
+    }).join('');
+  }
+  openModal('m-my-stores');
+}
+
+function saveMyStores(){
+  const chips=document.querySelectorAll('#my-stores-list .store-chip.on');
+  D.settings.myStores=Array.from(chips).map(c=>c.dataset.store);
+  save();
+  updateMyStoresDisplay();
+  closeModal('m-my-stores');
+  renderPrices();
+  toast('✅ Butikker gemt!');
+}
+
+function updateMyStoresDisplay(){
+  const el=document.getElementById('my-stores-display');
+  if(!el)return;
+  const stores=D.settings.myStores||[];
+  el.textContent=stores.length?stores.slice(0,3).join(', ')+(stores.length>3?' +'+( stores.length-3):''):'Alle butikker';
+}
+
+// ══ KIDS ══
+function getEarned(pts){return MILESTONES.filter(m=>pts>=m.pts);}
+function getNext(pts){return MILESTONES.find(m=>pts<m.pts);}
+
+function renderKids(){
+  ['lucas','emma'].forEach(kid=>{
+    const d=D.kids[kid];
+    const color=kid==='lucas'?'var(--pink)':'var(--purple)';
+    const next=getNext(d.pts);
+    const earned=getEarned(d.pts);
+    const prevPts=earned.length>0?earned[earned.length-1].pts:0;
+    const nextPts=next?next.pts:MILESTONES[MILESTONES.length-1].pts;
+    const pct=Math.min(100,nextPts===prevPts?100:Math.round(((d.pts-prevPts)/(nextPts-prevPts))*100));
+    const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    el(kid+'-pts',d.pts+'⭐');
+    const bar=document.getElementById(kid+'-bar');if(bar){bar.style.width=pct+'%';bar.style.background=color;}
+    const tl=document.getElementById(kid+'-tasks');
+    if(tl)tl.innerHTML=d.tasks.map((t,i)=>{
+      const done=t.state==='done';const pend=t.state==='pending';
+      let chkStyle=done?`background:${color};border-color:${color}`:pend?'background:#fbbf24;border-color:#fbbf24':'';
+      return `<div class="row">
+        <div class="row-l" onclick="kidTap('${kid}',${i})" style="flex:1">
+          <div class="chk" style="${chkStyle}">${done?'✓':pend?'⏳':''}</div>
+          <div><div class="rt${done?' done':''}">${t.text}</div><div class="rs">+${t.pts} point</div></div>
+        </div>
+        <span class="badge ${done?'b-done':pend?'b-amber':'b-gray'}">${done?'✓ +'+t.pts+'⭐':pend?'⏳ Venter':'+'+t.pts+'⭐'}</span>
+      </div>`;
+    }).join('');
+  });
+
+  // Pending
+  const pending=[];
+  ['lucas','emma'].forEach(kid=>D.kids[kid].tasks.forEach((t,i)=>{if(t.state==='pending')pending.push({kid,i,t});}));
+  const ps=document.getElementById('kids-pending-section');
+  const pl=document.getElementById('kids-pending-list');
+  if(ps)ps.style.display=pending.length?'block':'none';
+  if(pl)pl.innerHTML=pending.map(({kid,i,t})=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,0.9);border-radius:12px;padding:10px 12px;margin-bottom:6px">
+      <div><div style="font-size:14px;font-weight:700">${kid==='lucas'?'👦 '+(D.kids.lucas.name||'Lucas'):'👧 '+(D.kids.emma.name||'Emma')}: ${t.text}</div><div style="font-size:11px;color:var(--text2)">+${t.pts}⭐</div></div>
+      <div style="display:flex;gap:6px">
+        <button onclick="kidApprove('${kid}',${i},true)" style="padding:6px 12px;border:none;border-radius:10px;background:#dcfce7;color:#166534;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif">✅</button>
+        <button onclick="kidApprove('${kid}',${i},false)" style="padding:6px 12px;border:none;border-radius:10px;background:#fee2e2;color:#dc2626;font-weight:800;cursor:pointer;font-family:'Outfit',sans-serif">❌</button>
+      </div>
+    </div>`).join('');
+
+  // Preview on home
+  const prev=document.getElementById('kids-preview');
+  if(prev){
+    const lp=D.kids.lucas.pts,ep=D.kids.emma.pts;
+    const le=getEarned(lp),ee=getEarned(ep);
+    const ls=le.length?le[le.length-1].emoji:'';const es=ee.length?ee[ee.length-1].emoji:'';
+    prev.innerHTML=`
+      <div class="row"><div class="row-l"><span class="re">👦</span><div><div class="rt">Lucas ${ls}</div><div class="rs">${lp} point</div></div></div><div style="font-size:18px;font-weight:900;color:var(--pink)">${lp}⭐</div></div>
+      <div class="row"><div class="row-l"><span class="re">👧</span><div><div class="rt">Emma ${es}</div><div class="rs">${ep} point</div></div></div><div style="font-size:18px;font-weight:900;color:var(--purple)">${ep}⭐</div></div>`;
+  }
+}
+
+function kidTap(kid,i){
+  const t=D.kids[kid].tasks[i];
+  if(t.state==='idle'){t.state='pending';save();toast('⏳ Sendt til godkendelse!');}
+  else if(t.state==='done'){t.state='idle';D.kids[kid].pts=Math.max(0,D.kids[kid].pts-t.pts);save();toast('↩️ Genåbnet');}
+  else toast('⏳ Venter på godkendelse...');
+}
+
+function kidApprove(kid,i,yes){
+  const t=D.kids[kid].tasks[i];
+  if(yes){t.state='done';D.kids[kid].pts+=t.pts;save();toast('✅ '+t.pts+'⭐ godkendt!');}
+  else{t.state='idle';save();toast('❌ Afvist');}
+}
+
+function saveKidNames(){
+  const n1=(document.getElementById('kid1-name-inp')?.value||'').trim();
+  const n2=(document.getElementById('kid2-name-inp')?.value||'').trim();
+  if(n1)D.kids.lucas.name=n1;
+  if(n2)D.kids.emma.name=n2;
+  save();
+  const ld=document.getElementById('lucas-name-display');
+  const ed=document.getElementById('emma-name-display');
+  if(ld)ld.textContent='👦 '+(D.kids.lucas.name||'Lucas');
+  if(ed)ed.textContent='👧 '+(D.kids.emma.name||'Emma');
+  render();
+  toast('✅ Navne gemt!');
+}
+
+// ══ SETTINGS ══
+function toggleSetting(key){
+  D.settings[key]=!D.settings[key];save();applySettings();
+  toast(D.settings[key]?'✅ Slået til':'❌ Slået fra');
+}
+function setLang(code,el){
+  D.settings.lang=code;save();applySettings();
+  toast('🌍 Sprog ændret!');setTimeout(()=>closeModal('m-language'),500);
+}
+function saveProfile(){
+  const n=document.getElementById('edit-name')?.value.trim();
+  const e=document.getElementById('edit-email')?.value.trim();
+  const a=document.getElementById('edit-av')?.value.trim();
+  if(n)D.profile.name=n;if(e)D.profile.email=e;if(a)D.profile.avatar=a;
+  save();closeModal('m-edit-profile');toast('✅ Profil gemt!');
+}
+function changePass(){
+  const np=document.getElementById('new-pass')?.value;
+  const cp=document.getElementById('conf-pass')?.value;
+  const err=document.getElementById('pass-err');
+  if(!np||!cp){err.textContent='Udfyld begge felter';err.style.display='block';return;}
+  if(np.length<6){err.textContent='Min. 6 tegn';err.style.display='block';return;}
+  if(np!==cp){err.textContent='Matcher ikke';err.style.display='block';return;}
+  err.style.display='none';closeModal('m-change-pass');toast('✅ Adgangskode ændret!');
+}
+function changePlan(plan){
+  const names={free:'Gratis',basis:'Basis',premium:'Premium',familie:'Familie'};
+  if(!confirm('Skift til '+names[plan]+'?'))return;
+  D.plan=plan;save();toast('✅ Pakke skiftet til '+names[plan]);
+}
+
+// ══ PIN ══
+function pNext(el,nxt){if(el.value.length===1){const n=document.getElementById(nxt);if(n)n.focus();}}
+function pCheck(){
+  const pin=['p1','p2','p3','p4'].map(id=>document.getElementById(id)?.value||'').join('');
+  if(pin.length<4)return;
+  if(pin===PIN){
+    document.getElementById('pin-err').style.display='none';
+    closeModal('m-pin');toast('🔓 PIN godkendt!');
+    ['p1','p2','p3','p4'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+  } else {
+    document.getElementById('pin-err').style.display='block';
+    ['p1','p2','p3','p4'].forEach(id=>{const e=document.getElementById(id);if(e)e.value='';});
+    setTimeout(()=>{const e=document.getElementById('pin-err');if(e)e.style.display='none';},2000);
+  }
+}
+
+// ══ ADMIN ══
+function refreshAdmin(){
+  try{
+    const data=JSON.parse(localStorage.getItem(STORE)||'{}');
+    const users=getUsers();
+    const el=(id,v)=>{const e=document.getElementById(id);if(e)e.textContent=v;};
+    el('adm-tasks',(data.tasks||[]).length);
+    el('adm-shop',(data.shop||[]).length);
+    el('adm-users',users.length);
+    el('adm-lucas',(data.kids?.lucas?.pts??0)+'⭐');
+    toast('🔄 Opdateret!');
+  }catch(e){}
+}
+
+// ══ EXPORT/IMPORT ══
+function exportData(){
+  const blob=new Blob([JSON.stringify(D,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='homebase-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();
+  toast('📤 Eksporteret!');
+}
+function importData(){
+  const input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{try{const imp=JSON.parse(ev.target.result);if(imp.tasks!==undefined){D=imp;save();toast('📥 Importeret!');}}catch(err){toast('❌ Ugyldig fil');}};
+    r.readAsText(f);
+  };input.click();
+}
+function clearData(){
+  if(!confirm('Slet ALT data?'))return;
+  localStorage.removeItem(STORE);D=defaultD();save();toast('🗑️ Nulstillet');
+}
+
+// ══ MODALS ══
+function openModal(id){document.getElementById(id)?.classList.add('open');}
+function closeModal(id){document.getElementById(id)?.classList.remove('open');}
+
+// ══ CONFETTI ══
+function spawnConfetti(canvas){
+  const ctx=canvas.getContext('2d');
+  canvas.width=window.innerWidth;canvas.height=window.innerHeight;
+  const colors=['#be185d','#6d28d9','#1d4ed8','#0a7c4e','#b45309','#f59e0b'];
+  const pieces=Array.from({length:80},()=>({
+    x:Math.random()*canvas.width,y:-20,w:6+Math.random()*8,h:6+Math.random()*8,
+    color:colors[Math.floor(Math.random()*colors.length)],
+    speed:2+Math.random()*4,angle:Math.random()*360,spin:(Math.random()-0.5)*6
+  }));
+  function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    let alive=false;
+    pieces.forEach(p=>{p.y+=p.speed;p.angle+=p.spin;if(p.y<canvas.height)alive=true;
+      ctx.save();ctx.translate(p.x+p.w/2,p.y+p.h/2);ctx.rotate(p.angle*Math.PI/180);
+      ctx.fillStyle=p.color;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();});
+    if(alive)requestAnimationFrame(draw);
+  }
+  draw();
+}
+
+// ══ NOTER ══
+function renderNotes(){
+  const list=document.getElementById('note-list');
+  if(!list)return;
+  if(!D.notes||!D.notes.length){list.innerHTML='<div class="empty">Ingen noter – tryk + for at tilføje</div>';return;}
+  list.innerHTML=D.notes.map((n,i)=>`
+    <div class="card" style="position:relative;cursor:pointer">
+      <div style="font-size:14px;font-weight:700;margin-bottom:4px;padding-right:36px">${n.title}</div>
+      <div style="font-size:13px;color:var(--text2)">${n.body}</div>
+      <button onclick="delNote(${i})" style="position:absolute;top:12px;right:12px;border:none;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px">✕</button>
+    </div>`).join('');
+}
+
+function addNote(){
+  const title=(document.getElementById('note-title')?.value||'').trim();
+  const body=(document.getElementById('note-body')?.value||'').trim();
+  if(!title)return;
+  if(!D.notes)D.notes=[];
+  D.notes.unshift({title,body:body||'–'});
+  document.getElementById('note-title').value='';
+  document.getElementById('note-body').value='';
+  save();closeModal('m-note');toast('📝 Note gemt!');
+}
+
+function delNote(i){
+  if(!confirm('Slet denne note?'))return;
+  D.notes.splice(i,1);
+  save();toast('🗑️ Note slettet');
+}
+
+// ══ RENGØRING ══
+function tglClean(row){
+  const chk=row.querySelector('.chk');
+  const title=row.querySelector('.rt');
+  if(!chk)return;
+  chk.classList.toggle('done');
+  const done=chk.classList.contains('done');
+  if(title){title.style.textDecoration=done?'line-through':'';title.style.color=done?'var(--text3)':'';}
+  toast(done?'✅ Gjort!':'↩️ Genåbnet');
+}
+
+// ══ WISHLIST ══
+function addWL(cat){
+  const inp=document.getElementById('wl-'+cat+'-inp');
+  const priceEl=document.getElementById('wl-'+cat+'-price');
+  const text=(inp?.value||'').trim();
+  if(!text)return;
+  if(!D.wl)D.wl={food:[],tech:[],hw:[]};
+  if(!D.wl[cat])D.wl[cat]=[];
+  D.wl[cat].push({text,price:parseInt(priceEl?.value||'0')||0});
+  if(inp)inp.value='';if(priceEl)priceEl.value='';
+  save();closeModal('m-wl-'+cat);toast('✅ "'+text+'" tilføjet!');
+}
+
+function switchTab(show,hide1,hide2,btn){
+  document.getElementById(show).style.display='block';
+  document.getElementById(hide1).style.display='none';
+  document.getElementById(hide2).style.display='none';
+  document.querySelectorAll('#s-wishlist button').forEach(b=>b.style.background='none');
+  if(btn){btn.style.background='var(--white)';btn.style.boxShadow='var(--shadow)';}
+}
+
+// ══ WISHLIST ══
+let wlActiveTab='food';
+function wlTab(tab,btn){
+  wlActiveTab=tab;
+  ['food','tech','hw'].forEach(t=>{
+    const s=document.getElementById('wl-sec-'+t);
+    const b=document.getElementById('wl-tab-'+t);
+    if(s)s.style.display=t===tab?'block':'none';
+    if(b)b.className='tab'+(t===tab?' on':'');
+  });
+}
+
+function renderWishlist(){
+  const cats=['food','tech','hw'];
+  let grand=0;
+  cats.forEach(cat=>{
+    const items=D.wl&&D.wl[cat]?D.wl[cat]:[];
+    const total=items.reduce((s,i)=>s+(parseInt(i.price)||0),0);
+    grand+=total;
+    const secEl=document.getElementById('wl-'+cat+'-sec-total');
+    if(secEl)secEl.textContent=total.toLocaleString('da-DK')+' kr';
+    const list=document.getElementById('wl-'+cat+'-list');
+    if(!list)return;
+    const emojis={food:['🥛','🍞','🥩','🥦','🍎'],tech:['📱','💻','📺','🎧','⌚'],hw:['🫧','❄️','🍳','👕','🔌']};
+    list.innerHTML=!items.length?'<div class="empty">Ingen varer – tryk + for at tilføje</div>':
+      items.map((item,i)=>`<div class="row"><div class="row-l"><span class="re">${(emojis[cat]||['📦'])[i%5]}</span><div><div class="rt">${item.text}</div><div class="rs">Estimeret pris</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge b-gray">${parseInt(item.price||0).toLocaleString('da-DK')} kr</span><button onclick="delWL('${cat}',${i})" style="border:none;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px">✕</button></div></div>`).join('');
+  });
+  const gt=document.getElementById('wl-grand-total');
+  if(gt)gt.textContent=grand.toLocaleString('da-DK')+' kr';
+}
+
+
+function delWL(cat,i){
+  if(!confirm('Fjern fra ønskelisten?'))return;
+  D.wl[cat].splice(i,1);save();toast('🗑️ Fjernet');
+}
+
+// ══ RENGØRING ══
+let activeCleanIdx=null;
+function renderCleaning(){
+  const list=document.getElementById('cleaning-list');
+  if(!list)return;
+  if(!D.cleaning||!D.cleaning.length){list.innerHTML='<div class="empty">Ingen opgaver – tryk + for at tilføje</div>';return;}
+  const now=new Date();
+  list.innerHTML=D.cleaning.map((c,i)=>{
+    const interval=c.intervalDays||7;
+    let status='Overdue',badgeClass='b-red',chkClass='';
+    let lastText='Aldrig gjort';
+    if(c.lastDone){
+      const last=new Date(c.lastDone);
+      const daysSince=Math.floor((now-last)/(1000*60*60*24));
+      lastText='Sidst: '+daysSince+' dag'+(daysSince===1?'':'e')+' siden';
+      const pct=daysSince/interval;
+      if(pct<=0.5){status='OK';badgeClass='b-done';chkClass=' done';}
+      else if(pct<=1){status='Snart';badgeClass='b-gray';}
+      else{status='Overdue';badgeClass='b-red';}
+    }
+    return `<div class="row" onclick="openCleanDetail(${i})"><div class="row-l"><div class="chk${chkClass}"></div><div><div class="rt${chkClass?' done':''}">${c.text}</div><div class="rs">${lastText} · Hver ${interval} dage</div></div></div><span class="badge ${badgeClass}">${status}</span></div>`;
+  }).join('');
+}
+function openCleanDetail(i){
+  activeCleanIdx=i;
+  const c=D.cleaning[i];
+  const title=document.getElementById('clean-detail-title');
+  const info=document.getElementById('clean-detail-info');
+  if(title)title.textContent='🧹 '+c.text;
+  const last=c.lastDone?'Sidst gjort: '+new Date(c.lastDone).toLocaleDateString('da-DK'):'Aldrig gjort';
+  if(info)info.innerHTML=`<div>${last}</div><div style="margin-top:4px">Interval: hvert ${c.intervalDays||7}. dag</div>`;
+  openModal('m-clean-detail');
+}
+function markClean(i){
+  if(i===null||i===undefined)return;
+  D.cleaning[i].lastDone=new Date().toISOString();
+  save();closeModal('m-clean-detail');renderCleaning();toast('✅ Gjort!');
+}
+function addCleaning(){
+  const text=(document.getElementById('clean-inp')?.value||'').trim();
+  const days=parseInt(document.getElementById('clean-days')?.value)||7;
+  if(!text){toast('Skriv en opgave');return;}
+  if(!D.cleaning)D.cleaning=[];
+  D.cleaning.push({id:'c'+Date.now(),text,intervalDays:days,lastDone:null});
+  document.getElementById('clean-inp').value='';
+  document.getElementById('clean-days').value='';
+  save();closeModal('m-cleaning');renderCleaning();toast('✅ Rengøringsopgave tilføjet!');
+}
+function delCleaning(i){
+  if(i===null||i===undefined)return;
+  if(!confirm('Slet "'+D.cleaning[i].text+'"?'))return;
+  D.cleaning.splice(i,1);save();closeModal('m-clean-detail');renderCleaning();toast('🗑️ Slettet');
+}
+
+// ══ MADPLAN ══
+const MDAYS=['mon','tue','wed','thu','fri','sat','sun'];
+const MDAYNAMES={mon:'Mandag',tue:'Tirsdag',wed:'Onsdag',thu:'Torsdag',fri:'Fredag',sat:'Lørdag',sun:'Søndag'};
+const MDAYEMOJIS={mon:'🍝',tue:'🍗',wed:'🐟',thu:'🌮',fri:'🍕',sat:'🥩',sun:'🥗'};
+let editingDay=null;
+function renderMeals(){
+  const list=document.getElementById('meals-list');
+  if(!list)return;
+  if(!D.meals)D.meals={};
+  list.innerHTML=MDAYS.map(d=>{
+    const m=D.meals[d]||{dinner:'',portions:4};
+    const hasFood=m.dinner&&m.dinner.trim();
+    return `<div class="row" onclick="editMeal('${d}')"><div class="row-l"><span class="re">${MDAYEMOJIS[d]}</span><div><div class="rt">${MDAYNAMES[d]}</div><div class="rs">${hasFood?m.dinner:'Tryk for at planlægge...'}</div></div></div>${hasFood?`<span class="badge b-green">${m.portions||4} pers.</span>`:'<span class="badge b-gray">Ikke planlagt</span>'}</div>`;
+  }).join('');
+}
+function editMeal(day){
+  editingDay=day;
+  if(!D.meals)D.meals={};
+  const m=D.meals[day]||{dinner:'',portions:4};
+  const titleEl=document.getElementById('meal-day-title');
+  if(titleEl)titleEl.textContent='🍽️ '+MDAYNAMES[day];
+  const dinEl=document.getElementById('meal-dinner-inp');
+  const portEl=document.getElementById('meal-portions-inp');
+  if(dinEl)dinEl.value=m.dinner||'';
+  if(portEl)portEl.value=m.portions||4;
+  openModal('m-meal');
+}
+function saveMeal(){
+  if(!editingDay)return;
+  if(!D.meals)D.meals={};
+  const dinner=(document.getElementById('meal-dinner-inp')?.value||'').trim();
+  const portions=parseInt(document.getElementById('meal-portions-inp')?.value)||4;
+  D.meals[editingDay]={dinner,portions};
+  save();closeModal('m-meal');renderMeals();toast('✅ Madplan opdateret!');
+}
+function addMealToShop(){
+  if(!D.meals){toast('Ingen madplan endnu');return;}
+  const planned=MDAYS.filter(d=>D.meals[d]&&D.meals[d].dinner&&D.meals[d].dinner.trim());
+  if(!planned.length){toast('Planlæg noget mad først!');return;}
+  if(!D.shop)D.shop=[];
+  let added=0;
+  planned.forEach(d=>{
+    const dinner=D.meals[d].dinner;
+    const already=D.shop.find(s=>s.text==='Ingredienser: '+dinner);
+    if(!already){D.shop.push({text:'Ingredienser: '+dinner,price:0,done:false});added++;}
+  });
+  save();render();
+  toast(added?'🛒 '+added+' retter tilføjet til indkøbslisten!':'Alle retter er allerede på listen');
+}
+
+// ══ FØDSELSDAGE ══
+function renderBdays(){
+  const list=document.getElementById('bdays-list');
+  if(!list)return;
+  if(!D.bdays||!D.bdays.length){list.innerHTML='<div class="empty">Ingen fødselsdage – tryk + for at tilføje</div>';return;}
+  const now=new Date();
+  const MONTHS=['jan','feb','mar','apr','maj','jun','jul','aug','sep','okt','nov','dec'];
+  const withDays=D.bdays.map((b,idx)=>{
+    const d=new Date(b.date);
+    let next=new Date(now.getFullYear(),d.getMonth(),d.getDate());
+    if(next<now)next.setFullYear(now.getFullYear()+1);
+    const days=Math.ceil((next-now)/(1000*60*60*24));
+    return{...b,idx,days,dateStr:d.getDate()+'. '+MONTHS[d.getMonth()]};
+  }).sort((a,b)=>a.days-b.days);
+  list.innerHTML=withDays.map(b=>{
+    let badgeClass='b-gray',badgeText='Om '+b.days+' dage';
+    if(b.days===0){badgeClass='b-green';badgeText='🎉 I dag!';}
+    else if(b.days<=3){badgeClass='b-red';badgeText='Om '+b.days+' dag'+(b.days===1?'':'e')+'!';}
+    else if(b.days<=14){badgeClass='b-amber';badgeText='Om '+b.days+' dage';}
+    return `<div class="row"><div class="row-l"><span class="re">🎂</span><div><div class="rt">${b.name}</div><div class="rs">${b.dateStr} · ${b.days===0?'I dag!':'Om '+b.days+' dage'}</div></div></div><div style="display:flex;gap:6px;align-items:center"><span class="badge ${badgeClass}">${badgeText}</span><button onclick="delBday(${b.idx})" style="border:none;background:#fee2e2;color:#dc2626;width:28px;height:28px;border-radius:8px;cursor:pointer;font-size:13px;flex-shrink:0">✕</button></div></div>`;
+  }).join('');
+}
+function addBday(){
+  const name=(document.getElementById('bday-name-inp')?.value||'').trim();
+  const date=document.getElementById('bday-date-inp')?.value;
+  if(!name||!date){toast('Udfyld navn og dato');return;}
+  if(!D.bdays)D.bdays=[];
+  D.bdays.push({name,date});
+  document.getElementById('bday-name-inp').value='';
+  document.getElementById('bday-date-inp').value='';
+  save();closeModal('m-bday');renderBdays();toast('🎂 "'+name+'" tilføjet!');
+}
+function delBday(i){
+  if(!confirm('Fjern "'+D.bdays[i].name+'"?'))return;
+  D.bdays.splice(i,1);save();renderBdays();toast('🗑️ Fjernet');
+}
+
+// ══ TOAST ══
+function toast(msg){
+  const t=document.getElementById('toast');if(!t)return;
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+
+// ══ INIT ══
+// ?reset i URL sletter alle data og starter frisk
+if(new URLSearchParams(location.search).has('reset')){
+  localStorage.removeItem(STORE);
+  localStorage.removeItem(SESSION);
+  D=defaultD();
+  history.replaceState(null,'',location.pathname);
+}
+try {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('s-login').classList.add('active');
+  render();
+} catch(e) {
+  console.error('HOMEBASE INIT FEJL:', e);
+  try {
+    localStorage.removeItem(STORE);
+    D=defaultD();
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById('s-login').classList.add('active');
+    render();
+  } catch(e2) { console.error('NØDLØSNING FEJL:', e2); }
+}
+</script>
+</div>
+</body>
+</html>
